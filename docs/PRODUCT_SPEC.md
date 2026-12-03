@@ -1,0 +1,134 @@
+# BoLearn product specification, version 0.4.2
+
+BoLearn is a native, local-first macOS app for individual learners. A learner describes what they want to be able to do, reviews a course designed backward from that outcome, studies one lesson at a time, practises by retrieving and applying, and returns each day to a plan that fits their time. Everything learned comes back for review until it stays. The initial acceptance paths cover Go programming and basic conversational Japanese. Learners can use BoLearn without creating a BoLearn account.
+
+Earlier versions of the specification are available in the [specification archive](specs/README.md). The interface follows its own [design contract](DESIGN.md).
+
+## The learning method
+
+BoLearn applies eight rules wherever material is generated, scheduled or recommended.
+
+1. **Work backward from the outcome.** A course starts from observable completion criteria. Each chapter states what the learner can do after it. Each lesson has one objective.
+2. **Start where the learner is.** The learner's brief sets the entry point, and any lesson can be marked as already known.
+3. **Learn in cycles.** A lesson opens with a situation that makes it matter, recalls what it builds on, explains each idea with an example, works a realistic problem, names common mistakes and ends with a recap.
+4. **Retrieve rather than reread.** Every idea in a lesson is followed by a question to answer before revealing the answer. Practice mixes recognition with answering from memory.
+5. **Space and mix.** Each knowledge point returns after 1, 3, 7, 14, 30, 60 and 120 days. A miss stays due until it is recalled, then starts again from one day. Review mixes courses.
+6. **Change difficulty only with consent.** Feedback can lead to a suggestion. Nothing changes until the learner approves it.
+7. **Keep a small daily habit.** A daily plan fits the learner's minutes, begins with review and adds one focused new step. Rest days are respected.
+8. **Say why.** Every recommendation, schedule and structural note states its reason in words.
+
+The rules are implemented in `BoLearnCore`, a module of plain Foundation code with its own tests.
+
+## Language and appearance
+
+The interface supports Simplified Chinese, English, Japanese, and Korean. By default, BoLearn uses the first supported language in the macOS preferred-language list. If the list has no match, it uses Simplified Chinese. Choosing a language in Settings takes effect immediately and persists after restart. Appearance has its own setting for light mode, dark mode, or the system preference.
+
+Each outline, revision, challenge or tutor reply uses the language setting in effect when generation begins. Material tasks for saved courses use the instructional language selected when the learner submits the request. Saved materials, answers, and review records retain their original wording. For a language course, the model identifies the language being studied from the goal. Vocabulary, example sentences, dialogue, and pronunciation practice use that language. Controls, menus, chart labels, and accessibility text use String Catalogs with all four interface languages. Content IDs, proficiency levels, and answer states are independent of the display language.
+
+The window has a sidebar and a content area. The sidebar holds five destinations (Today, Courses, Review, Skill map and Insights, on ⌘1 to ⌘5), the learner's courses with their progress, Focus (Zen Mode) and Settings, and it can be hidden. Zen Mode uses native macOS full screen on the current display, hides the sidebar and gives reading and practice more room. Exiting restores the previous full-screen or windowed state.
+
+## Creating a course
+
+- **Describe.** The learner says what they want to be able to do. Optionally they add where they are starting from, what they will use the skill for, and four choices with defaults: level (not sure, new, knows the basics, uses it already, advanced), scope (essentials, working knowledge, deep: 6 to 10, 12 to 20 or 22 to 36 lessons), time per sitting (15 to 60 minutes) and style (balanced, practice first, theory first). This brief is saved with the course and accompanies every later request for it. A learner can keep several courses.
+- **Design.** The model produces three to six observable completion criteria, two to six skills with five proficiency levels each, chapters as milestones with an outcome, and lessons in prerequisite order. A lesson has an objective, one to four knowledge points, an estimated duration that fits one sitting, a difficulty from 1 to 5, and a kind: concept, lab or checkpoint. Each knowledge point has a priority: P0 essential, P1 important and frequent, P2 specialised, P3 rare. The course also carries a summary and a rationale addressed to the learner.
+- **Review.** The learner reads the outline with its totals, the time it will take at their pace, the rationale and a structure check that reports, in plain words and by chapter or lesson, anything that departs from the design rules. They can ask for changes in a sentence, ask BoLearn to resolve the check's findings, undo the last change, or edit every part by hand, including order, priorities, skills, target levels and the new fields. Starting the course saves it in its own directory and opens the course home.
+- **Later changes.** A learner can request an expansion or replacement of a chapter or lesson. BoLearn previews the proposal beside the current content, marking what is new, changed or archived, before asking the learner to accept. An expansion adds material. A replacement keeps previous materials and answers in a read-only archive and preserves progress in neighbouring lessons. The request, scope, and decision are recorded.
+
+## Today and the daily plan
+
+The learner sets a daily goal in minutes and the days of the week on which they study. Each course is active, review only (reviewed, with no new lessons or words) or paused (left out), and can have a target date.
+
+Today shows the next step as its one primary action, with its reason and its minutes, then the whole plan in order: a review of what is due (about 40% of the daily goal at most when other work is planned), daily practice for language courses, and lessons from active courses, starting with an unfinished lesson, then the course furthest behind its target date, then the course studied least recently. Steps beyond the day's time are offered as optional. On a rest day and once the goal is met, every step is optional. Today also shows the minutes studied against the goal, the streak, the current week, and what was done today. A streak counts planned study days with study. A rest day never breaks it.
+
+The **Daily recall** desktop widget offers a short retrieval prompt for the day. Add it through Edit Widgets on macOS. The small widget opens Today in BoLearn. The medium widget also offers a direct link to Review. The widget selects from seven bundled prompts using the local calendar day, so it works offline before a learner has opened a library. Personal course content and progress stay inside the app.
+
+A course's projected finish assumes that 60% of the daily goal goes to lessons, shared among active courses on study days. With a target date BoLearn shows how far behind the projection falls and the minutes per study day that would meet it.
+
+## Courses and the course home
+
+Courses lists every course as a card with its color, status, progress in knowledge points, next lesson, reviews due and pace. The list can be filtered by status.
+
+A course opens on its home: the summary, progress, the route as chapters and lessons with the state of each (not started, in progress, complete, known, later), the plan (status, target date and projection), the rationale, the completion criteria, each skill's current and target level with the way to challenge a level, and how many knowledge points are new, learning, in review and mastered. One button continues the course. From the route a learner can revise a lesson or chapter, write a chapter's or the whole course's remaining lessons after seeing what is missing, and mark a lesson as already known or take that back.
+
+## Studying a lesson
+
+The study workspace shows the route, the lesson, and the tutor. Both side panels can be hidden. A lesson is worked through in two steps.
+
+- **Learn.** Lesson text is written on demand and saved for offline use. It follows the learning cycle of its kind. A check is a question with a hidden answer that the learner reveals after thinking. The text is drawn from its structure: headings, lists, tables, quotations, code with a copy action, callouts and checks. The learner marks the lesson read and moves to practice, and can say how the lesson felt.
+- **Practice.** Questions are written on demand, cover every knowledge point, run from easier to harder, and are checked before they are saved. Kinds are single choice, multiple choice, true or false, recall, runnable Go problems, and the Japanese kinds below. Each question can carry a hint. Using it, or asking the tutor, marks the attempt as hinted. A learner can mark an answer as a guess. A recall question is answered from memory in the learner's own words, compared with a model answer and its key points, and graded by the learner as "Got it", "Partly" or "Missed it". Only "Got it" passes. BoLearn orders the options of choice questions itself so the position of the right answer carries no pattern. Passing the required questions completes the lesson. A summary states the result and when the lesson's ideas return for review.
+- **Tutor.** The tutor answers questions about the lesson and the exercise in front of the learner, using their current answer, code and results. For an unanswered exercise it gives the smallest useful hint and reveals a solution only when asked outright. Quick requests ask for a hint, another explanation, another example or a short quiz.
+
+Sending a typed question or choosing a quick request immediately shows the question in the lesson tutor's conversation. A compact reply indicator appears directly below it, and the composer offers Stop while the reply is pending. When the complete reply arrives, the conversation shows the question and reply once and saves the exchange in the lesson history. Stopping a reply or encountering an error returns a typed question to the composer for editing or retry. A quick request preserves the learner's existing draft.
+
+The tutor remembers the learner's preferred panel width and sizes each reply for its full content. Conversations and their model context are scoped by course, lesson and revision. A confirmed reset starts a fresh conversation and discards the composer draft. Submitted questions and completed final replies remain in the private learning event log for offline analysis. New writes link the question and reply using a request identifier.
+
+## Review
+
+Every knowledge point the learner has answered is scheduled. The first independent correct answer makes it due the next day. Each later independent correct answer on or after its due day moves it to the next interval: 3, 7, 14, 30, 60, then 120 days. A wrong, guessed or hinted answer keeps it due until the learner answers it independently, and it then returns the next day at the first interval. A further correct answer on the same day, or before the due day, changes nothing. An answer is independent when it is correct, unhinted and not a guess. A point is mastered when its interval reaches 30 days.
+
+Review shows how many items are due and from which courses, the next 14 days, each course's memory split, and how the schedule works. A review session asks one item at a time, mixed across courses, misses first, and no more than the day's plan holds, choosing for each point a question the learner missed or has seen least recently. After each answer it says what that means for the schedule, and at the end it says when the reviewed points return. Lessons marked as known are left out, and deferred material waits while ordinary lessons remain.
+
+## Study feedback and difficulty adjustments
+
+- After reading, a learner can rate the lesson. After answering a question, they can rate either the question or its lesson. Difficulty choices are too easy, about right, and too hard. Optional sequencing feedback can indicate that the order makes sense, the order needs work, or prerequisite knowledge is missing. Learning history preserves submissions and subsequent edits.
+- Three consecutive ratings of distinct items as too easy, or three as too hard, can prompt a suggestion within that course. Re-rating the same item updates its original observation. A rating of about right or one in the opposite direction breaks the streak.
+- Each suggestion identifies the relevant skills and the particular questions or lessons affected. The learner can change the difficulty of future material, select familiar items to mark as known or difficult items to defer, or choose both actions. Each approved difficulty change moves one step, up to two steps above or below the original course baseline. Marking an item as known counts toward course completion. Challenge results and proficiency levels require independent answers. Deferred content follows ordinary unfinished work and remains available for direct study.
+- New lesson text, exercises, and outline revisions use the approved adjustments for the skills they cover. A lesson with saved exercises can receive an additional practice set at the adjusted difficulty. The original questions and answers remain available for review. In Insights, learners can inspect the ratings behind a suggestion, review accepted and declined decisions, undo an accepted adjustment, or reconsider a declined suggestion.
+- A learner can also mark any lesson as already known, and undo it. A known lesson counts toward completion and is skipped by the plan, bulk writing and review. It never awards a skill level or counts as a passed answer.
+
+## Skill map, Insights, and history
+
+Each course is the root of its skill map, with skills as branches and knowledge points as leaves. Each skill defines observable tasks at five proficiency levels named Beginner, Familiar, Proficient, Mastery, and Expert, and the course sets a target level for each. A learner can challenge a higher level directly and inspect the dated answer evidence after passing. Passing requires independent first-attempt answers throughout the assessment. Knowledge points show their memory state in a word and a color: not started, studying, in review with its strength, due now, mastered, already known or deferred. The map supports expanding and collapsing, panning, zooming, and locating the current lesson. Animations respect the macOS Reduce Motion setting.
+
+Insights shows today, the week, the streak, total study time and items due; a heat map of the last 16 weeks; the last 14 days by course; and each course's progress, essentials covered, memory split, time and pace. Study timing pauses while BoLearn is in the background, while the Mac sleeps, and while the screen is locked.
+
+History groups study activity by course and chapter, with the most recently studied first. A chapter shows each lesson's reading status, required questions passed, items marked as known, and items needing review. Japanese daily practice and skill challenges have their own entries. Raw request parameters and interaction events stay in private records. Clearing the history list changes what it displays. The underlying materials and proficiency evidence remain available.
+
+## Initial learning paths
+
+### Technical learning
+
+A Go exercise includes the problem statement, constraints, input and output formats, examples, and a code editor. **Run** accepts custom input and shows output or compiler errors. The learner can stop a run, and a time limit stops a stalled run. **Submit** runs the test cases, shows expected and actual results, and marks the solution correct when every case passes. Before accepting a generated exercise, BoLearn checks its sample and boundary cases against the reference solution. Technical subjects such as Linux and Kubernetes use the same lessons, recall questions and scenario-based practice.
+
+### Japanese learning
+
+Learners can start with a short placement exercise or go straight to an everyday situation. Daily practice starts with vocabulary due for review, followed by new words and a sentence pattern. The default allowance is five new words per day. Learners can adjust it or choose review only. Four-choice questions test word meaning, usage in context, and listening comprehension. After submitting, learners can inspect the kana reading, meaning, and example sentence. They can also mark an answer as a guess.
+
+Independent correct answers advance a word's review interval through 1, 3, 7, 14, and 30 days. A missed word returns later in the same session and is due again the next day. A correct guess keeps a short interval. Learners can inspect a word's review history and next due date. Grammar practice includes sentence completion, choosing an appropriate response, and dialogue set in a concrete situation. Japanese speech supports replay, slower playback, and listening followed by speaking along independently. If a Japanese system voice is unavailable, BoLearn gives setup guidance and keeps the text-based exercises usable.
+
+## Model providers and generation
+
+Settings offers two providers. The OpenAI subscription option uses the ChatGPT sign-in belonging to a locally installed Codex CLI. BoLearn can discover the CLI automatically or let the learner choose it. It distinguishes a missing CLI, a signed-out CLI, and a CLI signed in with an API key. The DeepSeek option connects directly to the official API using the learner's own API key, stored in macOS Keychain. Learners can test the connection, replace a key, or remove it.
+
+Course design, lesson text, exercises, tutor replies, revisions, and challenges share the same model service and take their instructions from `BoLearnCore`. Reasoning-effort controls reflect the selected model's capabilities. For a Codex subscription, the CLI supplies the models available to the account. Speed settings include the model default and, when supported, Fast and UltraFast. Generation records capture the provider, model, and request settings. Requests contain the context needed for the current task. Public configuration excludes personal authorization, local paths, and user-specific service endpoints.
+
+The generation progress panel shows what is being made, the model, elapsed time, the processing stages observed so far, and a labelled estimate. If the model supplies a brief approach written for the learner, the panel displays it. The estimate advances within the range for the current stage. Inputs are locked while a request runs. Pausing or canceling through the panel stops the request and preserves the input. Resuming starts a new request using any edits made while paused. A resumed batch processes the materials still missing.
+
+Saved courses share one queue for lesson readings and practice sets, whether requested individually, by chapter or for the whole course. Up to three courses can generate materials at once. Each active course writes one material at a time. Requesting another scope in that course opens its existing task. The learner can request additional materials after it finishes. Waiting courses start in arrival order as slots become available. The queue captures the provider, model, speed tier, reasoning effort and instructional language when the learner submits a task. A settings change applies to subsequent submissions. Minimizing the progress view allows the learner to switch courses, navigate and study while generation continues. The task center is available from the sidebar and the app menu. Opening a task restores its status, controls, completed material count and reported token usage. Quitting BoLearn stops outstanding work. Materials already saved can be read or used offline, and the learner can request the missing items after relaunch.
+
+When a reply cannot be read or fails validation, BoLearn sends the request once more with the rejected reply and the reason for the rejection and reports the usage of both attempts together. The generation progress panel shows the repairing stage. The lesson tutor keeps its inline reply indicator visible during recovery. Cancellation and failures of the connection, authorization or provider are not retried. After a failure, learners can retry or switch providers and continue using their existing courses.
+
+After each request the result shows the input and output token counts reported by the provider. A material task displays the reported total, calculated as input plus output tokens, and updates when its provider reports usage. A provider can first report usage when a request finishes. Until then the view indicates that it is waiting for usage. A chapter or course batch skips saved materials and totals the counts reported for that run. The interface identifies missing counts, including batches where only some requests reported usage.
+
+## Local data, revisions, and open-source maintenance
+
+- The repository's ignored `learning-data/` directory is the sole private learning library. It holds goals, courses, generated material, submissions, code, conversations, reading time, the study plan, interaction and habit history, statistics, archives, backups, and exports. The root `.gitignore` excludes the entire directory.
+- Lesson text uses Markdown. Outlines, question banks, plans and course metadata use JSON. Learning events use JSONL. Content and revisions have stable identifiers. Study starts and stops, hints, code runs, answers, reviews, declarations of knowledge and proficiency changes carry timestamps and can be traced to their associated versions. The library is at storage format 2. Optional fields and files added by later versions leave older libraries readable without migration, and a value a version does not recognise in an optional field is ignored.
+- Per-session interaction logs under `learning-data/interactions/` record page and feature use, click locations, control types, scroll gestures, and foreground dwell time. The interaction logger excludes typed content, credentials, and raw keystrokes. Dwell timing pauses in the background, during sleep, and while the screen is locked. It stops accruing after five minutes without input.
+- The root `AGENTS.md` requires all four translations to accompany every user-visible change, the design contract to change with the interface, and the learning method to stay in `BoLearnCore` with tests. Content committed or pushed to the public repository must be free of private information. Public tests, documentation examples, and screenshots use fictional data, including a generated demo library.
+- Continuous integration checks the catalogs and the changelog, and on macOS builds, tests, renders review images of the interface, packages the application and drives it end to end through accessibility with a synthetic provider. The packaged executable contains no build path.
+- Maintain all contribution instructions, specifications, and maintenance records in English. Archive the initial design and subsequent feature and bug-fix specifications under `docs/specs/`. Each change records its observable behavior and acceptance criteria. Commit and push these records to the project remote as part of the change.
+- `CHANGELOG.md` is generated from public software-change entries grouped by version. Entries affecting stored data identify the format version and describe migration behavior. Migrations take a backup in the private library first and support recovery after a failure.
+
+## Acceptance scenarios
+
+1. In each of the four interface languages, create a goal, review its outline, study a lesson, practise, review, explore the skill map, and configure a model. Check translations, formatting, layouts with long text, and both appearances.
+2. Describe a Japanese-learning goal in Simplified Chinese and design the course. Verify that Japanese practice is available. Switch to English or Korean and confirm that existing glosses, Japanese speech, submitted answers, and review dates remain usable. Newly written lesson text and explanations should use the new language.
+3. Use each provider to design an outline, ask for a change to it, write lesson text and exercises, and ask a tutor question. Switch providers and continue the same course. Verify that authorization failures lead to recovery guidance and that an invalid reply is repaired once.
+4. Set a 30-minute goal with two active courses. Follow Today for three days: review first, then one lesson, with reasons stated. Miss a point and see it return the next day. Pause one course and confirm it leaves the plan. Take a rest day and confirm the streak holds.
+5. Submit a failing Go solution, correct it, submit successfully, and review the recorded work. Answer a recall question as "Partly", then as "Got it". Complete a Japanese practice session using selection controls and return the next day to review words missed the previous day.
+6. Pass a challenge above the current proficiency level and verify that the skill map shows the achievement and its evidence. Replace part of an outline and confirm that neighbouring lessons keep their progress, old answers can be reviewed, and weekly study time continues to accumulate.
+7. Open a library saved by 0.3.0. Courses, materials, answers, feedback decisions and archives are intact, earlier answers schedule their points for review, and no migration runs. Verify that the private library stays ignored and untracked and that public examples, screenshots, and changelog entries contain no personal information.
+8. Start chapter or course materials, minimize progress, read a saved lesson in another course and request additional materials. Verify three courses can run, the fourth waits, and one course never writes two materials concurrently. Restore a task to check its progress and reported token total. Release a slot and verify the waiting course starts. Quit during generation and verify completed materials can be read after relaunch.
+9. Send a question in the lesson tutor and hold the provider response. Check the outgoing bubble, inline waiting indicator and Stop action. Release the reply and reopen the tutor to verify one completed exchange. Repeat with a stopped or failed request and verify the draft is available to edit. Trigger a quick request with a draft already in the composer and verify the draft survives.
+10. Add the small and medium Daily recall widgets from the macOS widget gallery. Check the prompt for two consecutive local dates. Open Today from the small widget and Review from the medium widget, both when BoLearn is closed and when a course is open.

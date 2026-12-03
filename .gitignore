@@ -1,0 +1,10 @@
+/learning-data/
+/.build/
+/dist/
+/.swiftpm/
+/DerivedData/
+*.xcuserstate
+xcuserdata/
+.DS_Store
+.env
+.env.*

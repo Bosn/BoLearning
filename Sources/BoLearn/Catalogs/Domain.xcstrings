@@ -1,0 +1,258 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "store.unopened": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先打开一个本地学习库。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open a local learning library first."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先にローカルの学習ライブラリを開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "먼저 로컬 학습 라이브러리를 여세요."
+          }
+        }
+      }
+    },
+    "store.unsafePath": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "所选路径无法安全地保存本机学习数据。请选择一个文件夹，并移除数据目录中的符号链接。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This path cannot safely hold local study data. Select a folder and remove symbolic links from the data directory."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このパスには学習データを安全に保存できません。フォルダを選び、データディレクトリ内のシンボリックリンクを削除してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 경로에는 학습 데이터를 안전하게 저장할 수 없습니다. 폴더를 선택하고 데이터 디렉터리 안의 심볼릭 링크를 제거하세요."
+          }
+        }
+      }
+    },
+    "store.gitPrivacy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请确保 Git 忽略整个 learning-data/ 目录，并确认其中没有已跟踪的文件。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Make sure Git ignores the entire learning-data/ directory and that none of its files are already tracked."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "learning-data/ ディレクトリ全体を Git の管理対象外にして、追跡済みのファイルがないことを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Git에서 learning-data/ 디렉터리 전체를 제외하고 이미 추적 중인 파일이 없는지 확인하세요."
+          }
+        }
+      }
+    },
+    "store.unsupportedVersion": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此学习库的数据格式与当前版本不兼容。请使用支持该格式的 BoLearn 版本。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This library’s data format is incompatible with this version. Open it with a compatible version of BoLearn."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このライブラリのデータ形式には対応していません。互換性のある BoLearn で開いてください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 라이브러리의 데이터 형식과 현재 버전이 호환되지 않습니다. 호환되는 BoLearn 버전으로 여세요."
+          }
+        }
+      }
+    },
+    "store.malformedData": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法读取学习库，部分数据缺失或格式不正确。请检查本机备份。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The library contains missing or unreadable data. Check your local backup."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学習ライブラリに不足または読み取り不能のデータがあります。ローカルのバックアップを確認してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "학습 라이브러리에 누락되었거나 읽을 수 없는 데이터가 있습니다. 로컬 백업을 확인하세요."
+          }
+        }
+      }
+    },
+    "store.changedElsewhere": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此课程已在其他窗口或进程中更新。重新打开学习库后再编辑。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This course was updated in another window or process. Reopen the library before editing it."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別のウインドウまたはプロセスでこのコースが更新されました。ライブラリを開き直してから編集してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 창이나 프로세스에서 이 강좌가 업데이트되었습니다. 편집하기 전에 라이브러리를 다시 여세요."
+          }
+        }
+      }
+    },
+    "store.invalidOutline": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "大纲中存在无效的优先级、能力等级或知识点关联。请检查大纲后重试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The outline contains an invalid priority, skill level, or knowledge-point reference. Check the outline and try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "アウトラインに無効な優先度、スキルレベル、または学習項目の参照があります。確認して再試行してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개요에 잘못된 우선순위, 숙련도 또는 지식 항목 참조가 있습니다. 개요를 확인하고 다시 시도하세요."
+          }
+        }
+      }
+    },
+    "store.missingLesson": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "该小节已更新或归档。请打开当前版本后重试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This lesson has been updated or archived. Open its current version and try again."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このレッスンは更新またはアーカイブされました。現在の版を開いて再試行してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 단원이 업데이트되었거나 보관되었습니다. 현재 버전을 연 뒤 다시 시도하세요."
+          }
+        }
+      }
+    },
+    "store.busy": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "另一项操作正在写入学习库，请稍后重试。"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another operation is writing to the library. Try again in a moment."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "別の処理がライブラリに書き込んでいます。少し待ってから再試行してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "다른 작업이 라이브러리에 쓰고 있습니다. 잠시 후 다시 시도하세요."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

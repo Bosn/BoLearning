@@ -1,0 +1,110 @@
+# BoLearn interface design
+
+This document is the design contract for the BoLearn interface from version 0.4.2. Change it in the same commit as any change to the tokens, shared components or screen structure it describes. Product behavior lives in the [product specification](PRODUCT_SPEC.md).
+
+## Character
+
+BoLearn is a quiet study room, not a game. A learner opens it to do one focused thing, sees what that thing is, and is left alone to do it. Three rules follow.
+
+1. **One next step.** Every screen has a single primary action, and it is the only filled jade button on the screen (`boPrimary`).
+2. **Reading comes first.** Lesson text is set like a well-made book: a measured line length, generous leading and real typographic hierarchy. Chrome recedes while the learner reads or answers.
+3. **Show the reason.** Progress, recommendations and schedules always state the evidence behind them in words. Color and shape support the words and never replace them.
+
+## Tokens
+
+All colors, type, radii and spacing come from `Theme` in `Sources/BoLearn/Design/Theme.swift`. Views do not write color literals, point sizes or corner radii of their own.
+
+### Color
+
+Values are sRGB, light then dark. Every color adapts to the appearance automatically.
+
+| Token | Light | Dark | Use |
+| --- | --- | --- | --- |
+| `canvas` | `#F5F3EE` | `#121413` | Window and page background |
+| `surface` | `#FFFFFF` | `#1B1E1C` | Cards, panels, sheets |
+| `sunken` | `#ECE9E1` | `#0C0E0D` | Wells and code blocks |
+| `track` | `#1B1D1B` at 11% | `#FFFFFF` at 11% | The unfilled part of a ring, bar or level meter |
+| `hairline` | `#1B1D1B` at 10% | `#FFFFFF` at 10% | One-pixel borders and dividers |
+| `ink` | `#1B1D1B` | `#ECEEE9` | Primary text |
+| `inkSecondary` | `#5C625C` | `#A3A9A2` | Supporting text |
+| `inkTertiary` | `#8A908A` | `#717771` | Metadata, placeholders, disabled |
+| `jade` | `#147566` | `#5EC7AD` | The brand accent: primary actions, progress, selection |
+| `onAccent` | `#FFFFFF` | `#0B1A16` | Text and icons on a jade fill |
+| `ember` | `#AB4D1F` | `#F2A361` | Energy and urgency: streaks, essentials, items due |
+| `success` | `#2F9460` | `#5CCB8F` | A correct answer, a completed step |
+| `caution` | `#B5790F` | `#E5B454` | A note that needs attention |
+| `danger` | `#C2432E` | `#F0806B` | Errors and destructive actions |
+| `review` | `#6A5ACD` | `#A99DF2` | Spaced review and memory strength |
+
+A soft fill is the same color at 12% opacity (16% in dark). Each course takes one of eight tints (jade, indigo, ember, plum, ocean, moss, rose, slate) chosen from its identifier, so a course keeps its color everywhere it appears. Status never relies on color alone: every colored state also carries an icon or a word.
+
+### Type
+
+| Style | Size | Weight | Face | Use |
+| --- | --- | --- | --- | --- |
+| Display | 34 | Bold | Display | Page titles |
+| Title 1 | 26 | Semibold | Display | Lesson and course titles |
+| Title 2 | 20 | Semibold | System | Section titles |
+| Title 3 | 16 | Semibold | System | Card titles |
+| Body | 14 | Regular | System | Interface text |
+| Reading | 16 | Regular | System | Lesson text, 7 pt extra leading, at most 700 pt wide |
+| Callout | 13 | Regular | System | Secondary lines |
+| Caption | 12 | Regular | System | Metadata |
+| Eyebrow | 11 | Semibold | System, tracked | Labels above a title |
+| Code | 13 | Regular | Monospaced | Code and terminal output |
+
+The display face is a serif: New York for Latin text, Songti SC for Chinese and Hiragino Mincho ProN for Japanese. Korean titles use the system face in the same weights, because macOS ships no Korean serif with a bold weight. Interface text takes the face of the interface language. Learner content, such as a course title or a lesson heading, takes the face of its own script, so an English lesson reads the same in every interface language. Numbers that change use monospaced digits.
+
+### Shape, depth and space
+
+- Radii: card 16, well 12, control 10, chip 8. Pills are capsules.
+- A card is a `surface` fill with a `hairline` border. In the light appearance it also casts a soft two-layer shadow. In the dark appearance the border alone separates it.
+- Spacing follows a 4-point grid: 4, 8, 12, 16, 24, 32, 48. Pages use a 32-point margin and a 1080-point maximum content width (1320 in Zen Mode).
+- Motion is short and functional: 0.2 seconds ease-out for state changes and a gentle spring for progress. With Reduce Motion, changes are immediate.
+
+## Components
+
+Shared components live in `Sources/BoLearn/Design/`. Reach for these before writing a new control.
+
+| Component | Purpose |
+| --- | --- |
+| `PageScaffold` | Page header (display title, subtitle, trailing actions) over scrolling content at the standard width |
+| `.card()` | The standard surface, with optional tint |
+| `SectionTitle`, `Eyebrow` | Headings inside a page |
+| `Pill` | Short status or attribute, soft or filled |
+| `ProgressRing`, `MeterBar`, `LevelMeter` | Progress toward a whole, a linear measure, and a five-step skill level with its target |
+| `StatTile` | One number with its label and trend line |
+| `IconBadge` | A course or feature mark: a symbol on a tinted rounded square |
+| `EmptyState` | What this place is for and the one action that fills it |
+| `DifficultyDots`, `PriorityMark`, `KeyCap` | Small indicators for difficulty 1 to 5, priority P0 to P3, and a keyboard shortcut |
+| `MarkdownView` | Lesson text: headings, lists, tables, code, callouts and reveal-to-check questions |
+| Button styles `boPrimary`, `boSecondary`, `boGhost`, `boChip(selected:)` | Filled jade, bordered neutral, text-only, and a selectable chip |
+
+## Structure
+
+The window has a sidebar and a content area. The sidebar holds five destinations, the learner's active courses, the task center, Focus (Zen Mode) and Settings. The app menu also opens the task center when the sidebar is hidden.
+
+Material progress can be minimized to return to the study window. The task center lists the courses with work, their state and completed material counts. Opening a course task shows its scope, current material, progress, controls and reported token total. The total uses input plus output and advances as reports arrive, including when the learner is studying elsewhere. The view identifies pending or partial usage. State has a readable label in every appearance.
+
+| Destination | Shortcut | Question it answers |
+| --- | --- | --- |
+| Today | ⌘1 | What should I do now, and how long will it take? |
+| Courses | ⌘2 | What am I learning, and how far along is each course? |
+| Review | ⌘3 | What is due to be remembered, and what is coming? |
+| Skill map | ⌘4 | What can I do, at what level, and how fresh is it? |
+| Insights | ⌘5 | How consistently am I studying, and what have I done? |
+
+A course opens on its **course home**: the goal, the route as chapters and lessons, the skills it builds and the plan. A lesson opens in the **study workspace**: the route on the left, the lesson in the middle and the tutor on the right. Both side panels can be hidden. A lesson is worked through in two steps, Learn then Practice, shown as a stepper under its title.
+
+The lesson tutor places a sent question immediately in a learner bubble aligned to the right. Beneath it, a compact, indeterminate indicator occupies the tutor's reply position. Give the indicator a localized accessibility label. While the learner waits, the composer's Send action changes to Stop. The complete reply takes the indicator's place and uses the same Markdown treatment as earlier replies.
+
+Drag the lesson tutor's divider to set a preferred width. Available space caps the displayed width and the route gives way when needed. Measure the code and other Markdown blocks before laying out a reply bubble. The tutor header offers a confirmed clear action for the current conversation.
+
+The Daily recall desktop widget pairs one short retrieval prompt with a clear way back to study. The small widget has one tap target that opens Today. The medium widget gives Today and Review distinct, labelled targets. The prompt comes from a weekly rotation of bundled text. Both sizes must be legible in the macOS widget gallery and on the desktop in each supported language.
+
+## Writing
+
+- Name things by what the learner does: "Today", "Review", "Continue". Avoid system words such as "dashboard", "queue" or "generate" where a plainer one exists.
+- A recommendation is a sentence with a reason: "Review 12 items. They are due today across two courses."
+- Buttons are verbs in sentence case. Errors say what happened and what to do next.
+- Every string ships in English, Simplified Chinese, Japanese and Korean, written naturally in each language.

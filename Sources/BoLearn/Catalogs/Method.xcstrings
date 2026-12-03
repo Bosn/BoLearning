@@ -1,0 +1,1250 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "ex.error.recall": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A recall question needs a model answer and one to six key points, and no options."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回忆题需要一份参考答案和 1 到 6 个要点，并且不能带选项。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "思い出して答える問題には、模範解答と 1〜6 個の要点が必要で、選択肢は付けられません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "떠올려 답하기 문제에는 모범 답안과 핵심 요점 1~6개가 필요하며 선택지는 없어야 합니다."
+          }
+        }
+      }
+    },
+    "ex.kind.recall": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recall"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回忆作答"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "思い出して答える"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "떠올려 답하기"
+          }
+        }
+      }
+    },
+    "ex.recall.prompt": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer in your own words, aloud or on paper, before you look."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先用自己的话回答，说出来或写下来都可以，然后再看答案。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "答えを見る前に、自分の言葉で答えてみましょう。声に出しても、紙に書いてもかまいません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "답을 보기 전에 자신의 말로 답해 보세요. 소리 내어 말하거나 종이에 써도 좋습니다."
+          }
+        }
+      }
+    },
+    "ex.recall.reveal": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the model answer"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看参考答案"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "模範解答を見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모범 답안 보기"
+          }
+        }
+      }
+    },
+    "method.depth.deep": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In depth"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "深入掌握"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "じっくり深く"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "깊이 있게"
+          }
+        }
+      }
+    },
+    "method.depth.essentials": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essentials"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "核心要点"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要点だけ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "핵심만"
+          }
+        }
+      }
+    },
+    "method.depth.working": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyday use"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日常运用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実用レベル"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실전 활용"
+          }
+        }
+      }
+    },
+    "method.kind.checkpoint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checkpoint"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "阶段检验"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "まとめの確認"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "점검"
+          }
+        }
+      }
+    },
+    "method.kind.concept": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Concept"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概念"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "概念"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개념"
+          }
+        }
+      }
+    },
+    "method.kind.lab": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lab"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "实践"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実践"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실습"
+          }
+        }
+      }
+    },
+    "method.level.advanced": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advanced"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进阶"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上級"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "고급"
+          }
+        }
+      }
+    },
+    "method.level.basics": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Know the basics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "了解基础"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "基本は知っている"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기초는 알아요"
+          }
+        }
+      }
+    },
+    "method.level.new": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New to it"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "零基础"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "はじめて"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "처음 배워요"
+          }
+        }
+      }
+    },
+    "method.level.working": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Already use it"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已经在用"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "すでに使っている"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이미 쓰고 있어요"
+          }
+        }
+      }
+    },
+    "method.lint.chapterTooLong": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This chapter has %lld lesson, a long stretch without a milestone. Two shorter chapters would show your progress sooner."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This chapter has %lld lessons, a long stretch without a milestone. Two shorter chapters would show your progress sooner."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "这一章有 %lld 课，要学很久才有一个阶段性的收获。拆成两章，你能更早看到自己的进步。"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "この章には %lld 個のレッスンがあり、節目までが長すぎます。2 つの章に分けると、進歩を早く実感できます。"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 장에는 레슨이 %lld개 있어 이정표 없이 너무 길게 이어집니다. 두 장으로 나누면 성장을 더 빨리 느낄 수 있습니다."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "method.lint.difficultyJump": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This lesson is %lld level harder than the one before it. A bridging step would make the climb steadier."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This lesson is %lld levels harder than the one before it. A bridging step would make the climb steadier."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "这一课比前一课难了 %lld 个等级。中间加一步过渡，爬坡会更平稳。"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "このレッスンは、前のレッスンより難しさが %lld 段階上がります。間にもう一歩はさむと、無理なく進めます。"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 레슨은 바로 앞 레슨보다 난이도가 %lld단계 높습니다. 중간 단계를 두면 더 안정적으로 올라갈 수 있습니다."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "method.lint.duplicatePoint": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This lesson repeats an idea taught earlier. Keeping each idea in one place keeps the course focused."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一课重复了前面讲过的知识点。每个知识点只放在一处，课程才更紧凑。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このレッスンには、前に学んだ要点がもう一度出てきます。一つの要点は一か所にまとめると、コースが引き締まります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 레슨은 앞에서 배운 내용을 다시 다룹니다. 각 내용을 한 곳에만 두면 과정이 더 짜임새 있어집니다."
+          }
+        }
+      }
+    },
+    "method.lint.essentialsLate": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld%% of the essential ideas come in the second half. Meeting them early leaves more time to practise them."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有 %lld%% 的核心知识点排在后半程。早点接触它们，就能有更多时间练习。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重要な要点の %lld%% が後半に集まっています。早めに出会えば、そのぶん練習の時間がとれます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "핵심 내용의 %lld%%가 후반부에 몰려 있습니다. 일찍 접하면 연습할 시간이 더 생깁니다."
+          }
+        }
+      }
+    },
+    "method.lint.lessonTooBroad": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This lesson packs in %lld idea, more than one sitting can hold. Splitting it lets each idea settle."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This lesson packs in %lld ideas, more than one sitting can hold. Splitting it lets each idea settle."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "这一课塞进了 %lld 个知识点，一次学不完。拆成两课，每个知识点都能学得更扎实。"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "このレッスンには %lld 個の要点が詰め込まれていて、一度に学ぶには多すぎます。分けると一つひとつが身につきやすくなります。"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 레슨에는 핵심 내용이 %lld개나 담겨 있어 한 번에 소화하기 어렵습니다. 나누면 하나하나가 더 잘 남습니다."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "method.lint.lessonTooLong": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This lesson takes about %lld minute, longer than one sitting. A shorter lesson is easier to finish and to remember."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "This lesson takes about %lld minutes, longer than one sitting. A shorter lesson is easier to finish and to remember."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "这一课大约要 %lld 分钟，超出了一次学习的时长。短一些的课更容易学完，也更容易记住。"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "このレッスンは約 %lld 分かかり、一度に学ぶには長すぎます。短いほうが最後までやり切りやすく、記憶にも残ります。"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 레슨은 약 %lld분이 걸려 한 번에 하기에는 깁니다. 짧을수록 끝까지 하기 쉽고 기억에도 잘 남습니다."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "method.lint.missingObjective": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This lesson doesn't yet say what you'll be able to do afterwards. A clear aim tells you when you've really got it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一课还没写明学完后你能做到什么。有了明确的目标，你才知道自己什么时候真正学会了。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このレッスンには、終えたら何ができるようになるかがまだ書かれていません。目標がはっきりしていれば、身についたかどうかが分かります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 레슨에는 마친 뒤 무엇을 할 수 있게 되는지가 아직 적혀 있지 않습니다. 목표가 분명해야 제대로 익혔는지 알 수 있습니다."
+          }
+        }
+      }
+    },
+    "method.lint.missingOutcome": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This chapter doesn't say what you'll be able to do by its end. Naming it gives you a milestone to aim for."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一章没有说明学完后你能做到什么。把它写清楚，你就有了一个可以瞄准的里程碑。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この章には、終えたときに何ができるようになるかが書かれていません。それが分かれば、目指す節目になります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 장에는 끝냈을 때 무엇을 할 수 있는지가 나와 있지 않습니다. 이를 밝혀 두면 목표로 삼을 이정표가 생깁니다."
+          }
+        }
+      }
+    },
+    "method.lint.noIntegration": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This chapter ends without a lesson that puts its ideas to work together. Using what you've learned before moving on is what makes it stay."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一章结束时，没有一课把所学内容综合运用起来。在往下学之前先用一用，知识才能真正留下来。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この章は、学んだことをまとめて使うレッスンがないまま終わります。先へ進む前に実際に使ってみることで、知識が定着します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 장은 배운 내용을 함께 써 보는 레슨 없이 끝납니다. 넘어가기 전에 직접 써 봐야 오래 남습니다."
+          }
+        }
+      }
+    },
+    "method.lint.scopeTooLarge": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With %lld lesson, this course is longer than the depth you chose. Trimming the less essential parts would get you there sooner."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With %lld lessons, this course is longer than the depth you chose. Trimming the less essential parts would get you there sooner."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "这门课有 %lld 课，比你选择的深度要长。删掉不那么关键的部分，你能更快达到目标。"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "このコースは %lld レッスンあり、選んだ深さより長めです。重要度の低い部分を削ると、早く目標にたどり着けます。"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 과정은 레슨이 %lld개로, 선택한 깊이보다 깁니다. 덜 중요한 부분을 줄이면 더 빨리 목표에 닿을 수 있습니다."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "method.lint.scopeTooSmall": {
+      "localizations": {
+        "en": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With %lld lesson, this course is shorter than the depth you chose. It may leave out things you wanted to cover."
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "With %lld lessons, this course is shorter than the depth you chose. It may leave out things you wanted to cover."
+                }
+              }
+            }
+          }
+        },
+        "zh-Hans": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "这门课只有 %lld 课，比你选择的深度要短，可能会漏掉你想学的内容。"
+                }
+              }
+            }
+          }
+        },
+        "ja": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "このコースは %lld レッスンで、選んだ深さより短めです。学びたかった内容が抜けているかもしれません。"
+                }
+              }
+            }
+          }
+        },
+        "ko": {
+          "variations": {
+            "plural": {
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "이 과정은 레슨이 %lld개로, 선택한 깊이보다 짧습니다. 배우고 싶던 내용이 빠졌을 수 있습니다."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "method.lint.steepStart": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first lesson starts at difficulty %lld, which is steep for where you're starting. An easier first step builds momentum."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第一课的难度是 %lld 级，对你现在的起点来说有点陡。先从更简单的一步开始，更容易进入状态。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最初のレッスンの難しさは %lld で、今の出発点からは急すぎます。易しい一歩から始めると、弾みがつきます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "첫 레슨의 난이도가 %lld로, 지금 출발점에서는 가파릅니다. 더 쉬운 첫걸음으로 시작하면 탄력이 붙습니다."
+          }
+        }
+      }
+    },
+    "method.memory.learning": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Learning"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学习中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "学習中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "익히는 중"
+          }
+        }
+      }
+    },
+    "method.memory.mastered": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mastered"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已掌握"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "定着"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "익힘"
+          }
+        }
+      }
+    },
+    "method.memory.new": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未学"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未学習"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "새 항목"
+          }
+        }
+      }
+    },
+    "method.memory.reviewing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reviewing"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "复习中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復習中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복습 중"
+          }
+        }
+      }
+    },
+    "method.status.active": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "进行中"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "進行中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "학습 중"
+          }
+        }
+      }
+    },
+    "method.status.maintenance": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review only"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅复习"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "復習のみ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "복습만"
+          }
+        }
+      }
+    },
+    "method.status.paused": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已暂停"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일시 중지"
+          }
+        }
+      }
+    },
+    "method.style.balanced": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "均衡"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バランスよく"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "균형 있게"
+          }
+        }
+      }
+    },
+    "method.style.practice": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Practice first"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "多练习"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "実践重視"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실습 위주"
+          }
+        }
+      }
+    },
+    "method.style.theory": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theory first"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先讲原理"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "理論重視"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이론 위주"
+          }
+        }
+      }
+    },
+    "progress.stage.repairing": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The reply did not pass the checks, so the model is being asked to correct it"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回复未通过检查，正在请模型修正"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回答が確認を通らなかったため、モデルに修正を依頼中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "응답이 검사를 통과하지 못해 모델에 수정을 요청하는 중"
+          }
+        }
+      }
+    },
+    "review.now.partial": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This session takes %1$lld of the %2$lld items due; the rest stay due for your next session."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这一轮先复习到期的 %2$lld 项中的 %1$lld 项，其余的留到下一轮。"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今回は期限の来た %2$lld 件のうち %1$lld 件を復習し、残りは次の回に回します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이번에는 복습할 %2$lld개 중 %1$lld개를 다루고, 나머지는 다음 복습으로 넘깁니다."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

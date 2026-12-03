@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "work/**", "release/**"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  records:
+    name: Localization and changelog
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_localizations.py
+      - run: python3 scripts/changelog.py --check
+
+  macos:
+    name: Build, test and capture
+    runs-on: macos-26
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          ls /Applications | grep -i xcode || true
+      - name: Compile catalogs
+        run: |
+          mkdir -p "$RUNNER_TEMP/strings"
+          for catalog in Sources/BoLearn/Catalogs/*.xcstrings; do
+            xcrun xcstringstool compile "$catalog" --output-directory "$RUNNER_TEMP/strings"
+          done
+      - name: Build
+        run: ./scripts/ci/build.sh "$RUNNER_TEMP/build.log"
+      - name: Test
+        env:
+          BOLEARN_SHOTS: ${{ runner.temp }}/shots
+        run: swift test 2>&1 | tee "$RUNNER_TEMP/test.log" | grep -E "error|failed|passed|Executed" | tail -n 80
+      - name: Capture
+        run: ./scripts/ci/capture.sh "$RUNNER_TEMP/shots"
+      - name: Package
+        if: github.event_name != 'push' || github.ref_name == 'main' || startsWith(github.ref_name, 'release/')
+        run: |
+          ./scripts/build-app.sh
+          ./scripts/tests/widget-smoke.sh dist/BoLearn.app --package-only
+      - name: Check widget timeline and render both widget sizes
+        run: ./scripts/tests/widget-preview.sh "$RUNNER_TEMP/shots/widgets"
+      - name: Desktop smoke
+        if: github.event_name != 'push' || github.ref_name == 'main' || startsWith(github.ref_name, 'release/')
+        timeout-minutes: 15
+        env:
+          BOLEARN_SMOKE_SHOTS: ${{ runner.temp }}/shots/smoke
+        run: |
+          mkdir -p "$BOLEARN_SMOKE_SHOTS"
+          xcrun swiftc -suppress-warnings scripts/tests/desktop-smoke.swift -o "$RUNNER_TEMP/desktop-smoke"
+          "$RUNNER_TEMP/desktop-smoke" dist/BoLearn.app 2>&1 | tee "$BOLEARN_SMOKE_SHOTS/smoke.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots
+          path: |
+            ${{ runner.temp }}/shots
+            ${{ runner.temp }}/build.log
+            ${{ runner.temp }}/test.log
+          if-no-files-found: ignore
+          retention-days: 7
