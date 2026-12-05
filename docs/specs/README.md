@@ -13,6 +13,7 @@ The [current product specification](../PRODUCT_SPEC.md) describes BoLearn as a w
 | 0.4.1 | [Background material generation, course scheduling, task controls and token totals](0.4.1.md) | [0.4.1 change record](../changes/0.4.1.md) |
 | 0.4.2 | [Lesson tutor reply status, draft recovery and the Daily recall desktop widget](0.4.2.md) | [0.4.2 change record](../changes/0.4.2.md) |
 | 0.4.3 | [Tutor layout, resizable panels, conversation resets and private question logs](0.4.3.md) | [0.4.3 change record](../changes/0.4.3.md) |
+| 0.4.4 | [Offline syntax highlighting for fenced Markdown code](0.4.4.md) | [0.4.4 change record](../changes/0.4.4.md) |
 
 The v0.1 and v0.2.0 entries preserve the original design and first implementation specification in English. Later entries describe changes from the preceding version. For example, v0.2.0 used separate course-language controls. Version 0.2.1 replaced them with a global language for new explanations and a target language inferred from the learning goal.
 

@@ -19,6 +19,16 @@ enum Theme {
     static let inkSecondary: Color = dynamic(0x5C625C, 0xA3A9A2)
     static let inkTertiary: Color = dynamic(0x8A908A, 0x717771)
 
+    enum Syntax {
+        static let keyword: Color = dynamic(0x713A91, 0xE5B7FF)
+        static let string: Color = dynamic(0x1B6637, 0xA4D48D)
+        static let type: Color = dynamic(0x13665F, 0x74D8C7)
+        static let function: Color = dynamic(0x144E94, 0x8CC2FF)
+        static let literal: Color = dynamic(0x963F18, 0xF8B176)
+        static let comment: Color = dynamic(0x535F56, 0x9BAEA2)
+        static let operatorSymbol: Color = dynamic(0x475569, 0xB0B9C7)
+    }
+
     // MARK: Accents
 
     /// The brand accent: primary actions, progress and selection.

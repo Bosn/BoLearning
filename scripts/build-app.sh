@@ -12,6 +12,11 @@ cp "$binary_dir/BoLearn" "$app/Contents/MacOS/BoLearn"
 # Swift builds carry object and source locations in Mach-O debugging symbols.
 strip -S -x "$app/Contents/MacOS/BoLearn"
 cp Sources/BoLearn/Catalogs/*.xcstrings "$app/Contents/Resources/Catalogs/"
+syntax_bundle="$binary_dir/BoLearn_BoLearn.bundle"
+if [[ -d "$syntax_bundle/Contents/Resources" ]]; then
+    syntax_bundle="$syntax_bundle/Contents/Resources"
+fi
+ditto "$syntax_bundle/Syntax" "$app/Contents/Resources/Syntax"
 for catalog in Sources/BoLearn/Catalogs/*.xcstrings; do
     xcrun xcstringstool compile "$catalog" --output-directory "$app/Contents/Resources" >/dev/null
 done

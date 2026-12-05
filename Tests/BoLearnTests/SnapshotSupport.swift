@@ -17,13 +17,36 @@ enum Snapshot {
     static func write<Content: View>(_ name: String, size: CGSize, dark: Bool = false, language: String = "en",
                                      @ViewBuilder _ content: () -> Content) throws {
         guard let directory else { return }
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let restoreLanguage = setLanguage(language)
+        defer { restoreLanguage() }
+        let window = makeWindow(size: size, dark: dark, language: language, content: content)
+        // One turn of the run loop lets onAppear handlers and deferred layout finish.
+        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        try capture(window, named: name, size: size, in: directory)
+    }
+
+    /// Yields the main actor so asynchronous view tasks can publish their results before capture.
+    static func writeAfterUpdates<Content: View>(_ name: String, size: CGSize, dark: Bool, language: String,
+                                                 @ViewBuilder _ content: () -> Content) async throws {
+        guard let directory else { return }
+        let restoreLanguage = setLanguage(language)
+        defer { restoreLanguage() }
+        let window = makeWindow(size: size, dark: dark, language: language, content: content)
+        try await Task.sleep(for: .milliseconds(400))
+        try capture(window, named: name, size: size, in: directory)
+    }
+
+    private static func setLanguage(_ language: String) -> () -> Void {
         let defaults = UserDefaults.standard
         let previous: String? = defaults.string(forKey: "uiLanguage")
         defaults.set(language, forKey: "uiLanguage")
-        defer {
+        return {
             if let previous { defaults.set(previous, forKey: "uiLanguage") } else { defaults.removeObject(forKey: "uiLanguage") }
         }
+    }
+
+    private static func makeWindow<Content: View>(size: CGSize, dark: Bool, language: String,
+                                                  content: () -> Content) -> NSWindow {
         let root = content()
             .frame(width: size.width, height: size.height)
             .background(Theme.canvas)
@@ -36,8 +59,12 @@ enum Snapshot {
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.contentView = host
         host.layoutSubtreeIfNeeded()
-        // One turn of the run loop lets onAppear handlers and deferred layout finish.
-        RunLoop.main.run(until: Date().addingTimeInterval(0.4))
+        return window
+    }
+
+    private static func capture(_ window: NSWindow, named name: String, size: CGSize, in directory: URL) throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        guard let host = window.contentView else { throw CocoaError(.fileWriteUnknown) }
         host.layoutSubtreeIfNeeded()
         let bitmap = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width * 2), pixelsHigh: Int(size.height * 2),
                                       bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,

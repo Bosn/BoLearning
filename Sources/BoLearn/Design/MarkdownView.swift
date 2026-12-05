@@ -410,6 +410,7 @@ private struct MarkdownCodeBlock: View {
     let language: String?
     let text: String
     @State private var copied = false
+    @State private var highlighted: (input: CodeHighlighting.Input, text: AttributedString)?
 
     private var shape: RoundedRectangle {
         RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous)
@@ -420,7 +421,7 @@ private struct MarkdownCodeBlock: View {
             header
             Rectangle().fill(Theme.hairline).frame(height: 1)
             ScrollView(.horizontal, showsIndicators: true) {
-                Text(verbatim: text)
+                code
                     .font(Theme.Fonts.code)
                     .lineSpacing(4)
                     .foregroundStyle(Theme.ink)
@@ -432,6 +433,17 @@ private struct MarkdownCodeBlock: View {
         .background { shape.fill(Theme.sunken) }
         .overlay { shape.strokeBorder(Theme.hairline, lineWidth: 1) }
         .clipShape(shape)
+    }
+
+    private var code: some View {
+        let input = CodeHighlighting.Input(language: language, source: text)
+        let result = highlighted?.input == input ? highlighted?.text : nil
+        return Text(result ?? AttributedString(text))
+            .task(id: input) {
+                let result = await CodeHighlighting.shared.highlight(input)
+                guard !Task.isCancelled else { return }
+                highlighted = result.map { (input, $0) }
+            }
     }
 
     private var header: some View {

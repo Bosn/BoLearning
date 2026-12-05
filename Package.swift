@@ -10,7 +10,7 @@ var products: [Product] = []
 #if os(macOS)
 targets += [
     // The String Catalogs are packaged by scripts/build-app.sh, not as a SwiftPM resource bundle.
-    .executableTarget(name: "BoLearn", dependencies: ["BoLearnCore"], exclude: ["Catalogs"]),
+    .executableTarget(name: "BoLearn", dependencies: ["BoLearnCore"], exclude: ["Catalogs"], resources: [.copy("Syntax")]),
     .testTarget(name: "BoLearnTests", dependencies: ["BoLearn", "BoLearnCore"]),
 ]
 products.append(.executable(name: "BoLearn", targets: ["BoLearn"]))

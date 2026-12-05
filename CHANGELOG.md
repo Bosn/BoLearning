@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.4
+
+- Highlight fenced code in lessons and tutor replies, with offline support for Go, C, C++, Java, TypeScript, JavaScript and other languages in light and dark appearances.
+
+[Release specification](docs/specs/0.4.4.md)
+
 ## 0.4.3
 
 - Fit long code blocks into the tutor transcript and make the tutor divider adjustable.

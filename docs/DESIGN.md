@@ -35,6 +35,13 @@ Values are sRGB, light then dark. Every color adapts to the appearance automatic
 | `caution` | `#B5790F` | `#E5B454` | A note that needs attention |
 | `danger` | `#C2432E` | `#F0806B` | Errors and destructive actions |
 | `review` | `#6A5ACD` | `#A99DF2` | Spaced review and memory strength |
+| `Syntax.keyword` | `#713A91` | `#E5B7FF` | Code keywords and directives |
+| `Syntax.string` | `#1B6637` | `#A4D48D` | Code strings and patterns |
+| `Syntax.type` | `#13665F` | `#74D8C7` | Code types, built-ins and markup tags |
+| `Syntax.function` | `#144E94` | `#8CC2FF` | Code functions, properties and selectors |
+| `Syntax.literal` | `#963F18` | `#F8B176` | Numbers, booleans and constants |
+| `Syntax.comment` | `#535F56` | `#9BAEA2` | Code comments |
+| `Syntax.operatorSymbol` | `#475569` | `#B0B9C7` | Code operators |
 
 A soft fill is the same color at 12% opacity (16% in dark). Each course takes one of eight tints (jade, indigo, ember, plum, ocean, moss, rose, slate) chosen from its identifier, so a course keeps its color everywhere it appears. Status never relies on color alone: every colored state also carries an icon or a word.
 
@@ -79,6 +86,8 @@ Shared components live in `Sources/BoLearn/Design/`. Reach for these before writ
 | `DifficultyDots`, `PriorityMark`, `KeyCap` | Small indicators for difficulty 1 to 5, priority P0 to P3, and a keyboard shortcut |
 | `MarkdownView` | Lesson text: headings, lists, tables, code, callouts and reveal-to-check questions |
 | Button styles `boPrimary`, `boSecondary`, `boGhost`, `boChip(selected:)` | Filled jade, bordered neutral, text-only, and a selectable chip |
+
+Fenced code uses the monospaced code type on `sunken`. Supported languages apply the syntax palette to tokens and use `ink` for the remaining text. Plain code uses `ink` throughout. Preserve selection, indentation, line breaks and horizontal scrolling at both the lesson and tutor widths. The header shows the fence language and a localized action that copies the source text.
 
 ## Structure
 
