@@ -19,6 +19,9 @@ let resumedGoal = "Sample tide pool goal, second draft"
 let backgroundText = "Sample background: weekend walks along a rocky shore."
 let reviseRequest = "Sample request: give the second lesson a clear aim."
 let recallAnswer = "Sample answer: it stings small prey and pulls it to its mouth."
+let partialRecallAnswer = "Sample answer: it stings small prey."
+let recallFeedback = "You explained how the anemone catches prey and moves it to its mouth."
+let partialRecallFeedback = "You explained how it catches prey. Also describe where the food goes."
 let courseTitles = ["en": "Sample Tide Pool Course", "zh-Hans": "示例潮池课程", "ja": "潮だまりのサンプル講座",
                     "ko": "조수 웅덩이 예시 강좌"]
 let revisedSuffix = " (revised)"
@@ -31,6 +34,7 @@ let lectureHeading = "Anemone tentacles"
 let checkQuestion = "What do the tentacles do to small prey?"
 let checkAnswer = "They sting the prey and pull it toward the mouth."
 let choicePrompt = "Which animal catches prey with stinging tentacles?"
+let choiceCode = "for _, animal := range tidePool {\n    fmt.Println(animal)\n}"
 let choiceAnswer = "Sea anemone"
 let hintPrompt = "Where does a hermit crab live?"
 let hintAnswer = "In a borrowed shell"
@@ -520,6 +524,33 @@ emit({"type": "turn.started"})
 if "Connectivity test." in prompt:
     finish({"ready": True}, (22, 5))
 
+if "Assess a learner's answer to one open-ended recall question." in prompt:
+    rubric = json.loads(prompt.split("\n\n", 1)[1].splitlines()[0])
+    assert rubric["question"] == "Explain in your own words how an anemone feeds."
+    assert rubric["referenceAnswer"] == "It stings small animals with its tentacles and moves them to its mouth."
+    assert rubric["keyPoints"]
+    answer = rubric["learnerAnswer"]
+    if answer == "Sample cancelled answer.":
+        time.sleep(25)
+        finish({"grade": "missed", "feedback": "This cancelled reply must never appear."}, (23, 6))
+    if answer == "Sample failed answer.":
+        finish({"grade": "invalid", "feedback": "This invalid reply must never appear."}, (23, 6))
+    if answer == "Sample answer: it stings small prey.":
+        finish({"grade": "partly", "feedback": "You explained how it catches prey. Also describe where the food goes."}, (23, 6))
+    assert answer == "Sample answer: it stings small prey and pulls it to its mouth."
+    finish({"grade": "got", "feedback": "You explained how the anemone catches prey and moves it to its mouth."}, (24, 7))
+
+if "Write exactly one standalone question" in prompt:
+    source = next(json.loads(line) for line in prompt.splitlines() if line.startswith("{") and '"missedQuestion"' in line)
+    assert "stings small prey" in source["learnerAnswer"]
+    question = {"id": str(uuid.uuid4()), "pointID": source["pointID"], "kind": "single",
+                "prompt": "What happens after a tentacle stings prey?",
+                "options": ["It moves the prey to the mouth.", "It releases the prey."], "correctIndices": [0],
+                "explanation": "The tentacle carries captured prey to the mouth."}
+    if question["prompt"] in prompt:
+        question["prompt"] = "A tentacle has caught a shrimp. Where does it move the shrimp?"
+    finish({"questions": [question]}, (80, 20))
+
 if "You are the learner's tutor for this lesson." in prompt:
     control = os.path.join(HERE, "tutor-control")
     with open(os.path.join(control, "case"), encoding="utf-8") as f:
@@ -668,7 +699,7 @@ func fakeConfig() -> [String: Any] {
     - Food moves to the mouth.
     """
     func usage(_ kind: String) -> [Int] { [tokens[kind]!.input, tokens[kind]!.output] }
-    let choice: [String: Any] = ["point": 0, "kind": "single", "prompt": choicePrompt,
+    let choice: [String: Any] = ["point": 0, "kind": "single", "prompt": choicePrompt + "\n```go\n" + choiceCode + "\n```",
                                  "options": [choiceAnswer, "Hermit crab", "Limpet"], "correctIndices": [0],
                                  "explanation": "Anemones sting prey with their tentacles.",
                                  "hint": "Which animal has tentacles?", "difficultyLevel": 1]
@@ -892,7 +923,12 @@ func study(_ s: Session) throws {
     report.step("write the exercises")
     try s.tap("study.write.practice", timeout: 10)
     try s.findText(choicePrompt, timeout: 25)
+    try s.findText("fmt.Println(animal)")
+    try s.waitUntil("the practice prompt has a code-block copy control") { nodes in
+        nodes.contains { $0.role == "AXButton" && $0.contains(s.t("design.code.copyLabel")) }
+    }
     nodes = s.nodes()
+    s.expect(!s.hasText("```go", in: nodes), "the raw Markdown fence is visible in the prompt")
     s.expect(s.node("study.usage.practice", in: nodes)?.contains(tokenCaption("exercises", s.locale)) == true,
              "the exercises' token counts \"\(tokenCaption("exercises", s.locale))\" are not shown")
     try answerFromKeyboard(s)
@@ -906,13 +942,62 @@ func study(_ s: Session) throws {
     try s.press(option, "the option \(hintAnswer)")
     try s.tap("practice.check")
     try s.tap("practice.advance")
-    report.step("answer the recall question: type, reveal, grade")
+    report.step("submit the recall question for model grading and read the reference and feedback")
     try s.findText(recallPrompt)
-    try s.setText("practice.recall.answer", recallAnswer)
-    try s.tap("practice.recall.reveal")
-    try s.findText(recallModel)
-    try s.tap("practice.recall.got")
+    let submitRecall = "practice.recall.submit"
+    let recallEditor = "practice.recall.answer"
+    let emptySubmit = try s.find(submitRecall)
+    s.expect(!emptySubmit.enabled, "a blank recall answer can be submitted")
+    s.expect(!s.hasText(recallModel, in: s.nodes()), "the reference answer is visible before submission")
+    if s.locale == "en" {
+        try s.setText(recallEditor, "Sample cancelled answer.")
+        try s.tap(submitRecall)
+        try s.find("practice.recall.checking")
+        try s.tap("practice.recall.cancel")
+        try s.find(submitRecall, enabled: true)
+        s.expect(s.value(of: recallEditor) == "Sample cancelled answer.", "cancelling lost the answer draft")
+
+        try s.setText(recallEditor, "Sample failed answer.")
+        try s.tap(submitRecall)
+        try s.findText(s.t("ai.invalid"))
+        s.expect(s.value(of: recallEditor) == "Sample failed answer.", "a provider failure lost the answer draft")
+        s.expect(!s.hasText(recallModel, in: s.nodes()), "a failed request revealed the reference answer")
+
+        try s.setText(recallEditor, partialRecallAnswer)
+        try s.tap(submitRecall)
+        try s.findText(s.t("practice.recall.result.partly"))
+        try s.findText(partialRecallFeedback)
+        report.step("confirm a missed recall question with a fresh transfer question")
+        try s.tap("practice.followUp.start")
+        try s.findText("What happens after a tentacle stings prey?", timeout: 25)
+        let transfer = try s.wait("the transfer question's correct choice") { nodes in
+            s.all("practice.option", in: nodes).first { $0.has("It moves the prey to the mouth.") }
+        }
+        try s.press(transfer, "the transfer answer")
+        try s.tap("practice.check")
+        try s.findText(format("practice.followUp.confirmed", s.locale, [1, 1]))
+        let close = try s.wait("the follow-up sheet's Close button") { nodes in
+            nodes.first { $0.role == "AXButton" && $0.has(s.t("app.close")) && $0.enabled }
+        }
+        try s.press(close, "close follow-up practice")
+        try s.findText(partialRecallFeedback)
+        try s.tap("practice.retry")
+    }
+    try s.setText(recallEditor, recallAnswer)
+    try s.tap(submitRecall)
     try s.findText(s.t("practice.recall.result.got"))
+    try s.findText(recallFeedback)
+    let surface = try s.find("bolearn.surface.practice")
+    if let bar = attribute(surface.element, kAXVerticalScrollBarAttribute as String),
+       CFGetTypeID(bar) == AXUIElementGetTypeID() {
+        AXUIElementSetAttributeValue(bar as! AXUIElement, kAXValueAttribute as CFString, NSNumber(value: 1.0))
+    }
+    if !s.hasText(recallModel, in: s.nodes()), let bounds = frame(surface.element) {
+        let scroll = CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -560, wheel2: 0, wheel3: 0)
+        scroll?.location = CGPoint(x: bounds.midX, y: bounds.midY)
+        scroll?.postToPid(s.pid)
+    }
+    try s.findText(recallModel)
     try s.tap("practice.advance")
     report.step("the end-of-set summary offers the next lesson")
     let next = try s.find("practice.summary.next")
@@ -979,6 +1064,24 @@ func newLearner(_ environment: Environment, locale: String) {
         }
     } else {
         skip("\(locale) 3 study", because: "stage 2 saved no course")
+    }
+    if full && courseExists {
+        stage("en review a past mistake with a new question", session) {
+            report.step("replace the due question and answer it in the same review slot")
+            try session.tap("nav.review")
+            try session.tap("review.start")
+            try session.find("review.session.end")
+            if session.node("practice.followUp.start", in: session.nodes()) == nil { try session.tap("review.session.skip") }
+            try session.tap("practice.followUp.start")
+            try session.findText("A tentacle has caught a shrimp. Where does it move the shrimp?", timeout: 25)
+            let answer = try session.wait("the new review answer") { nodes in
+                session.all("practice.option", in: nodes).first { $0.has("It moves the prey to the mouth.") }
+            }
+            try session.press(answer, "the new review answer")
+            try session.tap("practice.check")
+            try session.findText(session.t("review.outcome.right"))
+            try session.tap("review.session.next")
+        }
     }
     session.quit()
     let problems = checkInteractions(workspace, typed: [pendingGoal, resumedGoal, backgroundText, reviseRequest, recallAnswer],

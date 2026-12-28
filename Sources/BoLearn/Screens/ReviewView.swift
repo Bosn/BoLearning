@@ -11,7 +11,7 @@ struct ReviewView: View {
 
     var body: some View {
         if session != nil {
-            ReviewSessionView(store: store, nav: nav, clock: clock, state: sessionBinding) { session = nil }
+            ReviewSessionView(store: store, ai: ai, nav: nav, clock: clock, state: sessionBinding) { session = nil }
         } else {
             ReviewHome(store: store, nav: nav, overview: StudyOverview(store: store)) { items in
                 session = ReviewSessionState(items: items)

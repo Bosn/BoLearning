@@ -1,5 +1,7 @@
 # BoLearn
 
+Mac App Store 沙盒版内置 8 节英文讲解的日语与 Go 阅读课，使用独立资料库，不执行代码或调用 Codex CLI。下文介绍源码版。[支持](docs/SUPPORT.md) · [隐私政策](docs/PRIVACY.md) · [模型服务](docs/specs/0.5.0.md)
+
 [English](README.md) · **简体中文**
 
 BoLearn 是一款以本地存储为主的 macOS 学习应用。告诉它你想做到什么，比如「用 Go 写一个命令行工具」或「用日语点午餐」。它会从这个目标倒推课程大纲，交给你修改，再根据你每天能抽出的时间安排新课和复习。
@@ -48,7 +50,7 @@ python3 scripts/ci/demo_library.py "$demo_workspace"
 BOLEARN_WORKSPACE="$demo_workspace" dist/BoLearn.app/Contents/MacOS/BoLearn
 ```
 
-**创建自己的课程。** 打开「设置」选择模型服务。如果使用 ChatGPT 订阅，先在本机的 Codex CLI 中用 ChatGPT 登录，然后选择「连接并获取模型」。如果使用 DeepSeek，输入你自己的 API 密钥，密钥由 macOS 钥匙串保存。选择「新建学习目标」，确认大纲后就可以开始第一课。运行编程练习需要安装 Go，日语听力练习需要安装日语系统语音。
+**创建自己的课程。** 打开「设置」选择模型服务。如果使用 ChatGPT 订阅，先在本机的 Codex CLI 中用 ChatGPT 登录，然后选择「连接并获取模型」。使用模型 API 时，先核对服务商地址并授权，再输入自己的密钥获取模型列表，也可以直接填写模型 ID 测试。密钥由 macOS 钥匙串分开保存。服务商可能收费。本机 Ollama 无需密钥。选择「新建学习目标」，确认大纲后就可以开始第一课。运行编程练习需要安装 Go，日语听力练习需要安装日语系统语音。
 
 **添加桌面小组件。** 将打包好的应用放入「应用程序」并打开一次。在桌面选择「编辑小组件」，搜索 BoLearn，添加「每日自测」小组件。小组件离线可用，每天更换一道回忆提示。小尺寸可打开「今天」，中尺寸还可以直接进入「复习」。
 

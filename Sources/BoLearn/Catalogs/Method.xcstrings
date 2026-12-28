@@ -57,62 +57,6 @@
         }
       }
     },
-    "ex.recall.prompt": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Answer in your own words, aloud or on paper, before you look."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先用自己的话回答，说出来或写下来都可以，然后再看答案。"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "答えを見る前に、自分の言葉で答えてみましょう。声に出しても、紙に書いてもかまいません。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "답을 보기 전에 자신의 말로 답해 보세요. 소리 내어 말하거나 종이에 써도 좋습니다."
-          }
-        }
-      }
-    },
-    "ex.recall.reveal": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Show the model answer"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "查看参考答案"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "模範解答を見る"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "모범 답안 보기"
-          }
-        }
-      }
-    },
     "method.depth.deep": {
       "localizations": {
         "en": {

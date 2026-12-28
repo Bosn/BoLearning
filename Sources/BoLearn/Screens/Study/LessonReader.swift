@@ -96,7 +96,9 @@ struct LessonReader: View {
             } else {
                 AdjustedPracticeLauncher(store: store, ai: ai, course: course, lesson: lesson)
             }
-            PracticePanel(store: store, course: course, lesson: lesson, questions: practiceQuestions, nextStep: next)
+            FollowUpPracticeAction(store: store, ai: ai, course: course, lesson: lesson,
+                                   reviewQuestion: singleReview ? practiceQuestions.first : nil)
+            PracticePanel(store: store, ai: ai, course: course, lesson: lesson, questions: practiceQuestions, nextStep: next)
                 .id(showAll ? nil : reviewID)
             TokenUsageLabel(eventDetails: usageDetails(for: "generatedExercises"))
                 .accessibilityIdentifier("study.usage.practice")

@@ -164,7 +164,9 @@ enum Theme {
         static let callout: Font = .system(size: 13)
         static let caption: Font = .system(size: 12)
         static let eyebrow: Font = .system(size: 11, weight: .semibold)
-        static let code: Font = .system(size: 13, design: .monospaced)
+        private static let codeSize: CGFloat = 13
+        static let code: Font = .system(size: codeSize, design: .monospaced)
+        static let nativeCode: NSFont = .monospacedSystemFont(ofSize: codeSize, weight: .regular)
     }
 
     /// Extra leading for lesson text.

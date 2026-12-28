@@ -202,19 +202,46 @@ final class LearningStore: ObservableObject {
         objectWillChange.send()
     }
 
-    /// The lesson's own questions followed by those of every adjusted practice set. Like `questions`, a lesson without its
-    /// own practice is not cached, so practice generated in another window still appears.
+    func followUp(course: UUID, lesson: Lesson, attempt: UUID) throws -> PracticeQuestion? {
+        let path = Self.material(course, lesson) + "/follow-ups/" + attempt.uuidString + ".json"
+        guard let data = try library?.read(path) else { return nil }
+        guard let saved = try LibraryJSON.decode(SupplementalPracticeSet.self, from: data).questions.first else {
+            throw StoreError.malformedData
+        }
+        return saved
+    }
+
+    func saveFollowUp(_ set: SupplementalPracticeSet, course: UUID, lesson: Lesson, attempt: UUID) throws -> PracticeQuestion {
+        guard let question = set.questions.first else { throw StoreError.malformedData }
+        let name = "follow-ups/" + attempt.uuidString + ".json"
+        do {
+            try writeMaterial(LibraryJSON.encode(set), named: name, course: course, lesson: lesson)
+        } catch StoreError.changedElsewhere {
+            // Another window finished the same request. Use the question that won the immutable write.
+            guard let existing = try followUp(course: course, lesson: lesson, attempt: attempt) else { throw StoreError.changedElsewhere }
+            practiceCache[Self.material(course, lesson)] = nil
+            return existing
+        }
+        practiceCache[Self.material(course, lesson)] = nil
+        objectWillChange.send()
+        return question
+    }
+
+    /// All reviewable material. Only the original questions are required for lesson completion.
     func allPracticeQuestions(course: UUID, lesson: Lesson) -> [PracticeQuestion] {
         let material = Self.material(course, lesson)
         if let cached = practiceCache[material] { return cached }
         let base = questions(course: course, lesson: lesson)
-        let folder = material + "/adjustments"
-        guard let library, let names = try? library.names(in: folder) else { return base }
+        guard let library else { return base }
+        var all = base
         var seen = Set(base.map(\.id))
-        let all = base + names.sorted().filter { $0.hasSuffix(".json") }.flatMap { name -> [PracticeQuestion] in
-            guard let data = try? library.read(folder + "/" + name),
-                  let set = try? LibraryJSON.decode(AdjustedPracticeSet.self, from: data) else { return [] }
-            return set.questions.filter { seen.insert($0.id).inserted }
+        for kind in ["adjustments", "follow-ups"] {
+            let folder = material + "/" + kind
+            for name in (try? library.names(in: folder)) ?? [] where name.hasSuffix(".json") {
+                guard let data = try? library.read(folder + "/" + name),
+                      let set = try? LibraryJSON.decode(SupplementalPracticeSet.self, from: data) else { continue }
+                all += set.questions.filter { seen.insert($0.id).inserted }
+            }
         }
         if !base.isEmpty { practiceCache[material] = all }
         return all
@@ -268,7 +295,20 @@ final class LearningStore: ObservableObject {
         guard let files = library else { throw StoreError.unopened }
         let chunks = try files.withLock {
             try Self.recover(files)
-            try Self.appendEvent(event, files: files)
+            var entry = event
+            if event.kind == "answer", let source = event.details["sourceQuestionID"] {
+                let prior = try Self.refreshEventChunks(files, previous: eventChunks)
+                let seen = prior.values.contains { chunk in
+                    chunk.events.contains { $0.kind == "answer" && $0.courseID == event.courseID
+                        && $0.lessonID == event.lessonID && $0.revision == event.revision
+                        && $0.details["questionID"] == event.details["questionID"] }
+                }
+                let assisted = event.details["hinted"] == "true" || event.details["guess"] == "true"
+                if FollowUpPractice.confirmsSource(firstAttempt: !seen, correct: event.details["correct"] == "true", assisted: assisted) {
+                    entry.details["confirmedSourceID"] = source
+                }
+            }
+            try Self.appendEvent(entry, files: files)
             return try Self.refreshEventChunks(files, previous: eventChunks)
         }
         setHistory(chunks)

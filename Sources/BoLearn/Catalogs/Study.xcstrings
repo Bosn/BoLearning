@@ -2337,58 +2337,86 @@
         }
       }
     },
-    "practice.recall.compare": {
+    "practice.recall.checking": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "How did your answer compare?"
+            "value": "Grading your answer…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "模範解答と比べて、どうでしたか？"
+            "value": "回答を判定しています…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모범 답안과 비교하면 어땠나요?"
+            "value": "답안을 채점하는 중…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你的回答和参考答案相比如何？"
+            "value": "正在判分…"
           }
         }
       }
     },
-    "practice.recall.got": {
+    "practice.recall.configure": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Got it"
+            "value": "Choose a model in Settings to grade this answer."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "できた"
+            "value": "この回答を判定するには、設定でモデルを選択してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "맞혔어요"
+            "value": "이 답안을 채점하려면 설정에서 모델을 선택하세요."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "答对了"
+            "value": "请在设置中选择模型，以便判分。"
+          }
+        }
+      }
+    },
+    "practice.recall.keyPoints": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key points"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "要点"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "핵심 요점"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "参考要点"
           }
         }
       }
@@ -2421,52 +2449,24 @@
         }
       }
     },
-    "practice.recall.missed": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Missed it"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "できなかった"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "못 했어요"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "没答出来"
-          }
-        }
-      }
-    },
     "practice.recall.model": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Model answer"
+            "value": "Reference answer"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "模範解答"
+            "value": "参考解答"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모범 답안"
+            "value": "참고 답안"
           }
         },
         "zh-Hans": {
@@ -2477,30 +2477,30 @@
         }
       }
     },
-    "practice.recall.partly": {
+    "practice.recall.prompt": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partly"
+            "value": "Write your answer in your own words. The model will grade it when you submit."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一部だけ"
+            "value": "自分の言葉で答えを書いてください。提出するとモデルが判定します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "일부만"
+            "value": "자신의 말로 답안을 작성하세요. 제출하면 모델이 채점합니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "部分答对"
+            "value": "用自己的话作答，提交后由模型判分。"
           }
         }
       }
@@ -2510,25 +2510,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You recalled it"
+            "value": "Correct"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "思い出せました"
+            "value": "正解"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "기억해 냈습니다"
+            "value": "정답"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "你记住了"
+            "value": "回答正确"
           }
         }
       }
@@ -2538,25 +2538,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Not yet · it comes back for review"
+            "value": "Incorrect · due for review"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まだ思い出せません · あとで復習します"
+            "value": "不正解 · あとで復習します"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "아직 기억하지 못함 · 나중에 다시 복습합니다"
+            "value": "오답 · 다시 복습합니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "还没记住 · 之后会再复习"
+            "value": "回答错误 · 之后会再复习"
           }
         }
       }
@@ -2566,53 +2566,53 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Partly recalled · it comes back for review"
+            "value": "Partly correct · due for review"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一部だけ思い出せました · あとで復習します"
+            "value": "一部正解 · あとで復習します"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "일부만 기억함 · 나중에 다시 복습합니다"
+            "value": "부분 정답 · 다시 복습합니다"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "部分记得 · 之后会再复习"
+            "value": "部分正确 · 之后会再复习"
           }
         }
       }
     },
-    "practice.recall.tick": {
+    "practice.recall.submit": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tick each point your answer included."
+            "value": "Submit answer"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "自分の答えに含まれていた点にチェックを付けましょう。"
+            "value": "回答を提出"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내 답에 들어 있던 항목에 표시하세요."
+            "value": "답안 제출"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "勾选你的回答中包含的要点。"
+            "value": "提交答案"
           }
         }
       }
@@ -3157,34 +3157,6 @@
         }
       }
     },
-    "tutor.resize": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Resize AI Tutor"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "调整 AI 助手宽度"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI チューターの幅を調整"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AI 튜터 너비 조절"
-          }
-        }
-      }
-    },
     "tutor.close": {
       "localizations": {
         "en": {
@@ -3657,6 +3629,34 @@
           "stringUnit": {
             "state": "translated",
             "value": "助手的回答"
+          }
+        }
+      }
+    },
+    "tutor.resize": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resize AI Tutor"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "调整 AI 助手宽度"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI チューターの幅を調整"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 튜터 너비 조절"
           }
         }
       }

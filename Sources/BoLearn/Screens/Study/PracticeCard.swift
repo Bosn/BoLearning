@@ -1,25 +1,6 @@
 import SwiftUI
 
-/// What the learner said about a recall answer after comparing it with the model answer.
-enum RecallGrade: String, CaseIterable {
-    case got, partly, missed
-
-    var title: String {
-        switch self {
-        case .got: return L("practice.recall.got")
-        case .partly: return L("practice.recall.partly")
-        case .missed: return L("practice.recall.missed")
-        }
-    }
-
-    var symbol: String {
-        switch self {
-        case .got: return "checkmark.circle"
-        case .partly: return "circle.lefthalf.filled"
-        case .missed: return "xmark.circle"
-        }
-    }
-
+private extension RecallGrade {
     var tone: OutcomeTone {
         switch self {
         case .got: return .correct
@@ -45,6 +26,8 @@ struct PracticeCardState {
     var outcome: Bool? = nil
     var running = false
     var output = ""
+    var recallConfigured = true
+    var assessment: RecallAssessment?
     var canRate = false
     var isLast = false
     var savedRating: FeedbackDifficulty? = nil
@@ -53,7 +36,7 @@ struct PracticeCardState {
 /// What the card's controls do.
 struct PracticeCardActions {
     var check: () -> Void = {}
-    var grade: (RecallGrade) -> Void = { _ in }
+    var assess: () -> Void = {}
     var run: (Bool) -> Void = { _ in }
     var stop: () -> Void = {}
     var retry: () -> Void = {}
@@ -83,7 +66,7 @@ struct PracticeQuestionCard: View {
 
     private var card: some View {
         VStack(alignment: .leading, spacing: Theme.Space.l) {
-            PracticeCardHeader(state: state, hintShown: form.hinted, answerShown: form.revealed == true, hint: actions.hint)
+            PracticeCardHeader(state: state, hintShown: form.hinted, hint: actions.hint)
             PracticePrompt(question: question)
             if question.kind == .listening, let text = question.audioText {
                 SpeechControls(text: text, speech: speech)
@@ -110,7 +93,9 @@ struct PracticeQuestionCard: View {
             GoWorkspace(question: question, form: $form, running: state.running, graded: graded, output: state.output,
                         run: actions.run, stop: actions.stop)
         case .recall:
-            RecallArea(question: question, form: $form, graded: graded, grade: actions.grade)
+            RecallArea(text: Binding(get: { form.response ?? "" }, set: { form.response = $0 }),
+                       configured: state.recallConfigured, running: state.running, graded: graded,
+                       submit: actions.assess, stop: actions.stop)
         default:
             ChoiceRows(question: question, selected: $form.indices, locked: graded, reveal: graded)
         }
@@ -119,21 +104,25 @@ struct PracticeQuestionCard: View {
     private func result(_ outcome: Bool) -> some View {
         VStack(alignment: .leading, spacing: Theme.Space.l) {
             PracticeOutcomeView(tone: tone(outcome), title: resultTitle(outcome), detail: answerLine,
-                                explanation: question.explanation, vocabulary: vocabulary, speech: speech)
+                                explanation: state.assessment?.feedback ?? question.explanation,
+                                vocabulary: vocabulary, speech: speech)
+            if question.kind == .recall {
+                RecallReference(question: question)
+            }
             PracticeResultActions(isLast: state.isLast, canRate: state.canRate, savedRating: state.savedRating,
                                   advance: actions.advance, retry: actions.retry, rate: actions.rate)
         }
     }
 
     private func tone(_ outcome: Bool) -> OutcomeTone {
-        if question.kind == .recall, let grade = form.selfGrade.flatMap(RecallGrade.init(rawValue:)) {
+        if let grade = state.assessment?.grade {
             return grade.tone
         }
         return outcome ? .correct : .missed
     }
 
     private func resultTitle(_ outcome: Bool) -> String {
-        if question.kind == .recall, let grade = form.selfGrade.flatMap(RecallGrade.init(rawValue:)) {
+        if let grade = state.assessment?.grade {
             return L("practice.recall.result." + grade.rawValue)
         }
         return L(outcome ? "ex.correct" : "ex.incorrect")
@@ -176,12 +165,11 @@ struct PracticeQuestionCard: View {
 private struct PracticeCardHeader: View {
     let state: PracticeCardState
     let hintShown: Bool
-    /// A recall question's model answer is already showing, so a hint would add nothing.
-    let answerShown: Bool
     let hint: () -> Void
 
     private var canHint: Bool {
-        guard state.outcome == nil, !hintShown, !answerShown, let text = state.question.hint else { return false }
+        guard state.outcome == nil, !hintShown, let text = state.question.hint,
+              !(state.question.kind == .recall && state.running) else { return false }
         return !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
@@ -210,13 +198,20 @@ struct PracticePrompt: View {
     let question: PracticeQuestion
 
     var body: some View {
-        Text(verbatim: question.prompt)
-            .font(font)
-            .foregroundStyle(Theme.ink)
-            .lineSpacing(question.kind == .go ? Theme.readingLineSpacing : 4)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .textSelection(.enabled)
+        let lineSpacing = question.kind == .go ? Theme.readingLineSpacing : 4
+        let markdown = MarkdownView(text: question.prompt, lazy: false,
+                                    paragraphStyle: MarkdownParagraphStyle(font: font, lineSpacing: lineSpacing))
+        if markdown.hasFencedCode {
+            markdown
+        } else {
+            Text(verbatim: question.prompt)
+                .font(font)
+                .foregroundStyle(Theme.ink)
+                .lineSpacing(lineSpacing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .textSelection(.enabled)
+        }
     }
 
     /// A long programming brief reads better in the reading face than in the display face.
@@ -419,6 +414,7 @@ private struct PracticeResultActions: View {
         .accessibilityIdentifier("practice.advance")
         Button(L("ex.retry"), action: retry)
             .buttonStyle(.boSecondaryLarge)
+            .accessibilityIdentifier("practice.retry")
     }
 
     @ViewBuilder private var rating: some View {

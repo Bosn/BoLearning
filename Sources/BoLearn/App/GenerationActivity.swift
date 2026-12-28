@@ -96,7 +96,7 @@ final class GenerationActivity: ObservableObject {
         guard runID == nil else { return }
         let id = UUID()
         runID = id
-        let provider = ai.selection.map { $0 == .codex ? L("ai.codex") : L("ai.deepseek") } ?? ""
+        let provider = ai.selection?.title ?? ""
         let model = ai.modelID
         task = Task { @MainActor [self] in
             var result: Result<Void, Error> = .failure(CancellationError())

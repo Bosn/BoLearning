@@ -16,14 +16,17 @@ struct ReviewOutcome: Equatable {
 struct ReviewSessionState: Equatable {
     var items: [ReviewItem]
     var index: Int = 0
-    /// When the current item appeared; answers recorded before it belong to earlier study.
-    var shownAt: Date = Date()
     var outcomes: [UUID: ReviewOutcome] = [:]
     var finished: Bool = false
 
-    init(items: [ReviewItem], shownAt: Date = Date()) {
+    init(items: [ReviewItem]) {
         self.items = items
-        self.shownAt = shownAt
+    }
+
+    /// Only the first submission from the question displayed in this session counts toward its summary.
+    mutating func record(_ outcome: ReviewOutcome, for questionID: UUID) {
+        guard !finished, let item = current, item.question.id == questionID, outcomes[item.id] == nil else { return }
+        outcomes[item.id] = outcome
     }
 
     var current: ReviewItem? { items.indices.contains(index) ? items[index] : nil }
@@ -31,12 +34,11 @@ struct ReviewSessionState: Equatable {
     var answeredItems: [ReviewItem] { items.filter { outcomes[$0.id] != nil } }
     var rightCount: Int { outcomes.values.filter(\.independent).count }
 
-    mutating func advance(now: Date = Date()) {
+    mutating func advance() {
         if isLast {
             finished = true
         } else {
             index += 1
-            shownAt = now
         }
     }
 }
@@ -70,20 +72,6 @@ enum ReviewSessionPlan {
             round += 1
         }
         return result
-    }
-
-    /// The first answer to the item's question recorded since `since`; nil while the learner has not answered.
-    /// The library stores dates to the millisecond, so an answer can read as slightly earlier than it was given.
-    static func outcome(for item: ReviewItem, in events: [StudyEvent], since: Date) -> ReviewOutcome? {
-        let question: String = item.question.id.uuidString
-        let earliest: Date = since.addingTimeInterval(-1)
-        let answers: [StudyEvent] = events.filter { event in
-            event.kind == "answer" && event.courseID == item.courseID && event.date >= earliest
-                && event.details["questionID"] == question
-        }
-        guard let first = answers.min(by: { $0.date < $1.date }) else { return nil }
-        let assisted: Bool = first.details["hinted"] == "true" || first.details["guess"] == "true"
-        return ReviewOutcome(correct: first.details["correct"] == "true", assisted: assisted)
     }
 
     /// Groups due dates by the day they fall on, the largest group first and then the soonest. Dates today or earlier

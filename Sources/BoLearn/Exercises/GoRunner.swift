@@ -12,6 +12,7 @@ struct GoRunResult {
 enum GoRunner {
     static let maxInput = 32 * 1024
     static let maxOutput = 64 * 1024
+    #if !APP_STORE || DEBUG
     private static let maxCode = 128 * 1024
     private static let temporaryRoot: URL = {
         let url = FileManager.default.temporaryDirectory
@@ -204,4 +205,10 @@ enum GoRunner {
                            status: cutoff == nil ? proc.terminationStatus : -1,
                            seconds: ProcessInfo.processInfo.systemUptime - start)
     }
+    #else
+    static func matches(_ output: String, expected: String) -> Bool { false }
+    static func run(code: String, inputs: [String], workDirectory: URL? = nil) async throws -> [GoRunResult] {
+        throw ExerciseError("ex.error.questions")
+    }
+    #endif
 }

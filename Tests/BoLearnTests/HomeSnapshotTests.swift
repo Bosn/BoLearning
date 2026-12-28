@@ -42,6 +42,7 @@ final class HomeSnapshotTests: XCTestCase {
             defaults.set(try JSONSerialization.data(withJSONObject: preferences), forKey: "BoLearn.AI.preferences")
         }
         let service = AIService(defaults: defaults)
+        service.allowsRequests = configured
         XCTAssertEqual(service.isConfigured, configured)
         return service
     }

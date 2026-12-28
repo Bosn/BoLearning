@@ -230,25 +230,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek API 密钥"
+            "value": "API 密钥"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek API key"
+            "value": "API key"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek API キー"
+            "value": "API キー"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek API 키"
+            "value": "API 키"
           }
         }
       }
@@ -706,25 +706,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek 请求失败（HTTP %d）。请检查密钥、余额和网络后重试。"
+            "value": "服务返回 HTTP %d。请检查接口地址、密钥、模型和额度。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek returned HTTP %d. Check your key, balance and network, then retry."
+            "value": "The service returned HTTP %d. Check the endpoint, key, model and quota."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek が HTTP %d を返しました。キー、残高、ネットワークを確認して再試行してください。"
+            "value": "サービスから HTTP %d が返されました。接続先、キー、モデル、利用枠を確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek가 HTTP %d을(를) 반환했습니다. 키, 잔액, 네트워크를 확인한 후 다시 시도하세요."
+            "value": "서비스에서 HTTP %d을(를) 반환했습니다. 주소, 키, 모델과 할당량을 확인하세요."
           }
         }
       }
@@ -762,25 +762,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "请先输入 DeepSeek API 密钥。"
+            "value": "请输入该服务商的 API 密钥。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Enter a DeepSeek API key first."
+            "value": "Enter an API key for this provider."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "先に DeepSeek API キーを入力してください。"
+            "value": "この提供元の API キーを入力してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 DeepSeek API 키를 입력하세요."
+            "value": "이 제공업체의 API 키를 입력하세요."
           }
         }
       }
@@ -818,25 +818,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "无法连接 DeepSeek，请检查网络。"
+            "value": "无法连接服务。请检查地址和网络。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Could not reach DeepSeek. Check your network connection."
+            "value": "Could not reach the service. Check the address and network."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek に接続できません。ネットワーク接続を確認してください。"
+            "value": "サービスに接続できません。アドレスとネットワークを確認してください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "DeepSeek에 연결할 수 없습니다. 네트워크 연결을 확인하세요."
+            "value": "서비스에 연결할 수 없습니다. 주소와 네트워크를 확인하세요."
           }
         }
       }
@@ -1294,25 +1294,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "从这台 Mac 的钥匙串移除 BoLearn 的 DeepSeek 密钥？"
+            "value": "从钥匙串中移除此接口的密钥？"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Remove BoLearn’s DeepSeek key from this Mac’s Keychain?"
+            "value": "Remove the key for this endpoint from Keychain?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "この Mac のキーチェーンから BoLearn の DeepSeek キーを削除しますか？"
+            "value": "この接続先のキーをキーチェーンから削除しますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 Mac의 키체인에서 BoLearn의 DeepSeek 키를 삭제할까요?"
+            "value": "이 주소의 키를 키체인에서 삭제할까요?"
           }
         }
       }
@@ -1322,25 +1322,25 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已移除 BoLearn 的 DeepSeek 密钥。"
+            "value": "已移除此接口的密钥。"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoLearn’s DeepSeek key was removed."
+            "value": "Key removed for this endpoint."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoLearn の DeepSeek キーを削除しました。"
+            "value": "この接続先のキーを削除しました。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "BoLearn의 DeepSeek 키를 삭제했습니다."
+            "value": "이 주소의 키가 삭제되었습니다."
           }
         }
       }

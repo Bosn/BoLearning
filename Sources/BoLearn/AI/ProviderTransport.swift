@@ -2,8 +2,6 @@ import Foundation
 import Security
 import Darwin
 
-enum AIProvider: String, Codable, CaseIterable { case codex, deepseek }
-
 struct TokenUsage: Equatable, Sendable {
     let input: Int
     let output: Int
@@ -103,12 +101,25 @@ enum ProviderFailure: Error, LocalizedError {
     }
 }
 
-enum DeepSeekSecret {
-    private static var query: [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "BoLearn.DeepSeek",
+struct ProviderSecret {
+    let endpoint: ModelEndpoint
+    private var service: String {
+        if endpoint.provider != .deepseek {
+            let prefix = StoreEdition.active ? "BoLearn.Store." : "BoLearn."
+            return prefix + endpoint.identity
+        }
+        #if APP_STORE
+        return "BoLearn.Store.DeepSeek"
+        #else
+        return "BoLearn.DeepSeek"
+        #endif
+    }
+
+    private var query: [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service,
          kSecAttrAccount as String: "personal", kSecAttrSynchronizable as String: false]
     }
-    static func read() throws -> String {
+    func read() throws -> String {
         var request = query
         request[kSecReturnData as String] = true
         request[kSecMatchLimit as String] = kSecMatchLimitOne
@@ -120,11 +131,11 @@ enum DeepSeekSecret {
         }
         return key
     }
-    static func remove() throws {
+    func remove() throws {
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else { throw ProviderFailure.keychain(status) }
     }
-    static func save(_ key: String) throws {
+    func save(_ key: String) throws {
         let data = Data(key.utf8)
         let status = SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary)
         if status == errSecItemNotFound {
@@ -149,6 +160,9 @@ private final class OfficialEndpointDelegate: NSObject, URLSessionTaskDelegate, 
 enum DeepSeekClient {
     static let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
+        config.httpCookieStorage = nil
+        config.urlCredentialStorage = nil
+        config.urlCache = nil
         config.timeoutIntervalForRequest = 180
         config.timeoutIntervalForResource = 240
         return URLSession(configuration: config, delegate: OfficialEndpointDelegate(), delegateQueue: nil)
@@ -164,11 +178,11 @@ enum DeepSeekClient {
         }
         return request
     }
-    private static func validateStatus(_ response: URLResponse) throws {
+    static func validateStatus(_ response: URLResponse) throws {
         guard let status = (response as? HTTPURLResponse)?.statusCode else { throw ProviderFailure.message("ai.network") }
         guard (200..<300).contains(status) else { throw ProviderFailure.http(status) }
     }
-    private static func networkFailure(_ error: URLError) -> Error {
+    static func networkFailure(_ error: URLError) -> Error {
         if error.code == .cancelled || Task.isCancelled { return CancellationError() }
         return ProviderFailure.message(error.code == .timedOut ? "ai.timeout" : "ai.network")
     }
@@ -312,6 +326,7 @@ enum DeepSeekClient {
     }
 }
 
+#if !APP_STORE || DEBUG
 /// Reads exec JSONL without persisting events. Ignore long item lines while still draining stdout.
 private final class CodexEventReader {
     let pipe = Pipe()
@@ -628,3 +643,4 @@ enum CodexClient {
         return (process.terminationStatus, data, usage)
     }
 }
+#endif

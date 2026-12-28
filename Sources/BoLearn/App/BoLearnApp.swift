@@ -238,6 +238,17 @@ struct LibraryWindow: View {
     private func openWorkspace() {
         guard store.root == nil else { return }
         let fm = FileManager.default
+        #if APP_STORE
+        do {
+            let directory = try fm.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                       appropriateFor: nil, create: true)
+            guard let source = Bundle.main.url(forResource: "Starter", withExtension: "json") else {
+                throw StoreError.malformedData
+            }
+            try StarterLibrary.install(in: directory, from: source)
+            open(directory, remember: false)
+        } catch { self.error = error.localizedDescription }
+        #else
         let possible = [
             ProcessInfo.processInfo.environment["BOLEARN_WORKSPACE"],
             UserDefaults.standard.string(forKey: "repositoryPath"),
@@ -253,14 +264,19 @@ struct LibraryWindow: View {
         }) {
             open(repo, remember: false)
         }
+        #endif
     }
 
     private func chooseRepository() {
+        #if APP_STORE
+        openWorkspace()
+        #else
         let panel = NSOpenPanel()
         panel.canChooseDirectories = true
         panel.canChooseFiles = false
         panel.prompt = L("app.chooseFolder")
         if panel.runModal() == .OK, let url = panel.url { open(url, remember: true) }
+        #endif
     }
 
     private func open(_ url: URL, remember: Bool) {
@@ -268,7 +284,9 @@ struct LibraryWindow: View {
             clock.end()
             let firstOpen = store.root == nil
             try store.open(repository: url)
+            #if !APP_STORE
             if let files = store.library { interactions?.attach(files, clock: clock) }
+            #endif
             ai.workDirectory = try store.workDirectory()
             if remember { UserDefaults.standard.set(url.path, forKey: "repositoryPath") }
             nav.libraryDidOpen(firstOpen: firstOpen)
@@ -620,13 +638,17 @@ private struct FirstRunView: View {
                 .font(Theme.Fonts.title1)
                 .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
-            Text(L("app.workspaceHelp"))
+            Text(L(StoreEdition.active ? "store.libraryError" : "app.workspaceHelp"))
                 .font(Theme.Fonts.body)
                 .foregroundStyle(Theme.inkSecondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: chooseFolder) {
+                #if APP_STORE
+                Label(L("store.retry"), systemImage: "arrow.clockwise")
+                #else
                 Label(L("app.chooseFolder"), systemImage: "folder.badge.plus")
+                #endif
             }
             .buttonStyle(.boPrimary)
             .padding(.top, Theme.Space.s)

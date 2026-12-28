@@ -40,12 +40,17 @@ struct PracticeQuestion: Codable, Identifiable, Hashable {
     var hint: String?
     /// The model answer of a recall question.
     var answer: String?
-    /// Statements a correct recall answer contains, for the learner to tick off.
+    /// Statements a correct recall answer contains, used by the grader and shown with the reference answer.
     var keyPoints: [String]?
+
+    /// Assigned locally to a generated follow-up, linking it to the original missed question.
+    var sourceQuestionID: UUID?
+
+    static let supportsExecution = !StoreEdition.active
 
     static let generationContract = """
     Return {"questions":[...]}. Each question has a new UUID string id, existing pointID UUID, kind
-    (single, multiple, boolean, recall, go, word, context, listening, grammar, or placement), prompt, options
+    (single, multiple, boolean, recall, \(supportsExecution ? "go, " : "")word, context, listening, grammar, or placement), prompt, options
     (array of distinct strings), correctIndices (unique zero-based integers), explanation, hint (one sentence
     that points to the idea needed without stating the answer) and difficultyLevel
     from 1 to 5 (recognition, straightforward use, independent application, transfer, advanced synthesis).
@@ -58,12 +63,15 @@ struct PracticeQuestion: Codable, Identifiable, Hashable {
     and explanations in the requested contentLanguage. Include vocabulary fields term, reading
     (kana), meaning, and example; listening requires audioText in Japanese. Only the practice set of a
     Japanese lesson has a dialogue: 2–3 four-choice grammar exercises sharing one sceneID string with
-    consecutive sceneStep integers starting from one. Other questions have no sceneID or sceneStep. Each Go question has
+    consecutive sceneStep integers starting from one. Other questions have no sceneID or sceneStep.
+    """ + (supportsExecution ? """
+
+    Each Go question has
     a prompt that states valid input constraints and expected behavior, options:[], correctIndices:[], inputFormat, outputFormat, starterCode, referenceCode (complete Go
     programs with package main; use only Go standard library, stdin/stdout, no external resources),
     cases:[{"input":"...","expected":"...","isSample":true}, ...], at least one sample and one unseen case.
     Include distinct edge cases. Return valid JSON including escaped newlines.
-    """
+    """ : " Do not use the go kind. Return valid JSON including escaped newlines.")
 
     static func validate(_ questions: [PracticeQuestion], points: [KnowledgePoint], workDirectory: URL? = nil) async throws {
         let pointIDs = Set(points.map(\.id))
@@ -78,6 +86,7 @@ struct PracticeQuestion: Codable, Identifiable, Hashable {
             try Task.checkCancellation()
             do { try question.validateShape(pointIDs: pointIDs) }
             catch let error as ExerciseError { throw error.locating(position + 1) }
+            if !supportsExecution && question.kind == .go { throw ExerciseError("ex.error.questions") }
             if question.kind == .go, let code = question.referenceCode, let cases = question.cases {
                 let results = try await GoRunner.run(code: code, inputs: cases.map(\.input), workDirectory: workDirectory)
                 for (index, pair) in zip(cases, results).enumerated() {
@@ -138,6 +147,7 @@ struct PracticeQuestion: Codable, Identifiable, Hashable {
             return value
         }
         var copy = self
+        copy.sourceQuestionID = nil
         copy.sceneID = text(sceneID)
         copy.sceneStep = sceneStep.flatMap { $0 >= 1 ? $0 : nil }
         copy.hint = text(hint)

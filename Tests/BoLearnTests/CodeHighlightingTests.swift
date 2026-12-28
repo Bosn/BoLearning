@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 import XCTest
 @testable import BoLearn
@@ -52,6 +53,48 @@ final class CodeHighlightingTests: XCTestCase {
         let large = String(repeating: "let count = 42\n", count: 5_000)
         let result = await CodeHighlighting.shared.highlight(.init(language: "js", source: large))
         XCTAssertNil(result)
+    }
+
+    @MainActor
+    func testEditorColorIsTemporaryAndPreservesUnicodeAndSelection() async throws {
+        let editor = CodeTextView(usingTextLayoutManager: false)
+        editor.configureForSource()
+        let source = "// 中文 e\u{301} 🛰\nvar status = `ready`\n"
+        editor.string = source
+        let keyword = (source as NSString).range(of: "var")
+        editor.setSelectedRange(keyword)
+        let result = await CodeHighlighting.shared.highlight(.init(language: "go", source: source))
+        let highlight = try XCTUnwrap(result)
+        let layout = try XCTUnwrap(editor.layoutManager)
+        editor.displayHighlight(highlight)
+        XCTAssertNotNil(layout.temporaryAttribute(.foregroundColor, atCharacterIndex: keyword.location, effectiveRange: nil))
+        XCTAssertNil(layout.temporaryAttribute(.foregroundColor, atCharacterIndex: keyword.location + keyword.length,
+                                               effectiveRange: nil))
+        XCTAssertEqual(editor.textStorage?.attribute(.foregroundColor, at: keyword.location, effectiveRange: nil) as? NSColor,
+                       editor.textColor)
+        XCTAssertEqual(editor.selectedRange(), keyword)
+        XCTAssertEqual(Array(editor.string.utf8), Array(source.utf8))
+        XCTAssertFalse(editor.isRichText)
+        XCTAssertFalse(editor.isAutomaticTextCompletionEnabled)
+        XCTAssertFalse(editor.isContinuousSpellCheckingEnabled)
+        XCTAssertEqual(editor.inlinePredictionType, .no)
+
+        editor.displayHighlight(nil)
+        XCTAssertNil(layout.temporaryAttribute(.foregroundColor, atCharacterIndex: keyword.location, effectiveRange: nil))
+        XCTAssertEqual(editor.selectedRange(), keyword)
+
+        var draft = source
+        let binding = Binding(get: { draft }, set: { draft = $0 })
+        let view = SyntaxCodeEditor(text: binding, language: "go", label: "Go source", locked: false, minimumHeight: 220)
+        let coordinator = view.makeCoordinator()
+        editor.delegate = coordinator
+        editor.insertText("const", replacementRange: keyword)
+        XCTAssertEqual(draft, "// 中文 e\u{301} 🛰\nconst status = `ready`\n")
+        let caret = editor.selectedRange()
+        let refresh = try XCTUnwrap(coordinator.highlightTask)
+        await refresh.value
+        XCTAssertEqual(editor.selectedRange(), caret)
+        XCTAssertNotNil(layout.temporaryAttribute(.foregroundColor, atCharacterIndex: keyword.location, effectiveRange: nil))
     }
 
     @MainActor

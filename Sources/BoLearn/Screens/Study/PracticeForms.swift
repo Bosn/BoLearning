@@ -2,40 +2,44 @@ import SwiftUI
 
 // MARK: - Recall
 
-/// An answer from memory: the learner writes first, then opens the model answer, ticks the key points they had and
-/// grades themselves.
+/// Write an answer from memory and send it to the configured model for assessment.
 struct RecallArea: View {
-    let question: PracticeQuestion
-    @Binding var form: AttemptDraft
+    @Binding var text: String
+    let configured: Bool
+    let running: Bool
     let graded: Bool
-    let grade: (RecallGrade) -> Void
-
-    private var revealed: Bool { form.revealed == true }
+    let submit: () -> Void
+    let stop: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.l) {
-            RecallEditor(text: response, locked: graded)
-            if revealed {
-                ModelAnswer(question: question, ticked: ticked)
-                if !graded { RecallGradeRow(grade: grade) }
-            } else {
-                Button {
-                    form.revealed = true
-                } label: {
-                    Label(L("ex.recall.reveal"), systemImage: "eye")
+            RecallEditor(text: $text, locked: graded || running)
+            if running {
+                HStack(spacing: Theme.Space.m) {
+                    ProgressView().controlSize(.small).accessibilityHidden(true)
+                    Text(L("practice.recall.checking"))
+                        .font(Theme.Fonts.callout)
+                        .foregroundStyle(Theme.inkSecondary)
+                        .accessibilityIdentifier("practice.recall.checking")
+                    Button(L("ai.cancel"), action: stop)
+                        .buttonStyle(.boSecondary)
+                        .accessibilityIdentifier("practice.recall.cancel")
+                }
+            } else if !graded {
+                Button(action: submit) {
+                    Label(L("practice.recall.submit"), systemImage: "checkmark.circle")
                 }
                 .buttonStyle(.boPrimaryLarge)
-                .accessibilityIdentifier("practice.recall.reveal")
+                .disabled(!configured || text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .accessibilityIdentifier("practice.recall.submit")
+                if !configured {
+                    Text(L("practice.recall.configure"))
+                        .font(Theme.Fonts.callout)
+                        .foregroundStyle(Theme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
-    }
-
-    private var response: Binding<String> {
-        Binding(get: { form.response ?? "" }, set: { form.response = $0 })
-    }
-
-    private var ticked: Binding<Set<Int>> {
-        Binding(get: { form.ticked ?? [] }, set: { form.ticked = $0 })
     }
 }
 
@@ -48,7 +52,7 @@ private struct RecallEditor: View {
             Label(L("practice.recall.label"), systemImage: "brain.head.profile")
                 .font(Theme.Fonts.bodyStrong)
                 .foregroundStyle(Theme.review)
-            Text(L("ex.recall.prompt"))
+            Text(L("practice.recall.prompt"))
                 .font(Theme.Fonts.callout)
                 .foregroundStyle(Theme.inkSecondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -71,77 +75,37 @@ private struct RecallEditor: View {
     }
 }
 
-private struct ModelAnswer: View {
+struct RecallReference: View {
     let question: PracticeQuestion
-    @Binding var ticked: Set<Int>
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.m) {
             Eyebrow(L("practice.recall.model"), tint: Theme.review)
             MarkdownView(text: question.answer ?? "")
-            let points: [String] = question.keyPoints ?? []
+            let points = question.keyPoints ?? []
             if !points.isEmpty {
-                Rectangle().fill(Theme.review.opacity(0.25)).frame(height: 1)
-                Text(L("practice.recall.tick"))
-                    .font(Theme.Fonts.callout.weight(.semibold))
-                    .foregroundStyle(Theme.ink)
+                Eyebrow(L("practice.recall.keyPoints"), tint: Theme.review)
                 ForEach(Array(points.enumerated()), id: \.offset) { item in
-                    KeyPointRow(text: item.element, ticked: ticked.contains(item.offset)) { toggle(item.offset) }
+                    Label {
+                        Text(verbatim: item.element)
+                            .font(Theme.Fonts.body)
+                            .foregroundStyle(Theme.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } icon: {
+                        Image(systemName: "circle.fill")
+                            .font(Theme.Fonts.caption)
+                            .foregroundStyle(Theme.review)
+                            .accessibilityHidden(true)
+                    }
                 }
+            }
+            if !question.explanation.isEmpty {
+                MarkdownView(text: question.explanation)
             }
         }
         .padding(Theme.Space.l)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Theme.soft(Theme.review), in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
-    }
-
-    private func toggle(_ index: Int) {
-        if ticked.contains(index) { ticked.remove(index) } else { ticked.insert(index) }
-    }
-}
-
-private struct KeyPointRow: View {
-    let text: String
-    let ticked: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(alignment: .firstTextBaseline, spacing: Theme.Space.s) {
-                Image(systemName: ticked ? "checkmark.square.fill" : "square")
-                    .foregroundStyle(ticked ? Theme.review : Theme.inkTertiary)
-                Text(verbatim: text)
-                    .font(Theme.Fonts.body)
-                    .foregroundStyle(Theme.ink)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(ticked ? .isSelected : [])
-    }
-}
-
-private struct RecallGradeRow: View {
-    let grade: (RecallGrade) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Theme.Space.s) {
-            Text(L("practice.recall.compare"))
-                .font(Theme.Fonts.bodyStrong)
-                .foregroundStyle(Theme.ink)
-            HStack(spacing: Theme.Space.s) {
-                ForEach(RecallGrade.allCases, id: \.self) { choice in
-                    Button { grade(choice) } label: {
-                        Label(choice.title, systemImage: choice.symbol)
-                    }
-                    .buttonStyle(.boSecondaryLarge)
-                    .accessibilityIdentifier("practice.recall." + choice.rawValue)
-                }
-            }
-        }
     }
 }
 
@@ -161,7 +125,8 @@ struct GoWorkspace: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.l) {
             GoBrief(question: question)
-            CodeWell(title: L("ex.code"), text: $form.code, minHeight: 220, locked: running)
+            CodeWell(title: L("ex.code"), text: $form.code, minHeight: 220, locked: running, language: "go")
+                .id(question.id)
             CodeWell(title: L("ex.stdin"), text: $form.input, minHeight: 60, locked: running)
             runRow
             if !output.isEmpty {
@@ -258,20 +223,29 @@ private struct CodeWell: View {
     @Binding var text: String
     let minHeight: CGFloat
     let locked: Bool
+    var language: String? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Space.xs) {
             Eyebrow(title)
-            TextEditor(text: $text)
-                .font(Theme.Fonts.code)
-                .scrollContentBackground(.hidden)
-                .padding(Theme.Space.s)
+            editor
                 .frame(minHeight: minHeight)
                 .background(Theme.sunken, in: RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous))
                 .overlay {
                     RoundedRectangle(cornerRadius: Theme.Radius.well, style: .continuous)
                         .strokeBorder(Theme.hairline, lineWidth: 1)
                 }
+        }
+    }
+
+    @ViewBuilder private var editor: some View {
+        if let language {
+            SyntaxCodeEditor(text: $text, language: language, label: title, locked: locked, minimumHeight: minHeight)
+        } else {
+            TextEditor(text: $text)
+                .font(Theme.Fonts.code)
+                .scrollContentBackground(.hidden)
+                .padding(Theme.Space.s)
                 .disabled(locked)
                 .accessibilityLabel(title)
         }
@@ -301,11 +275,12 @@ private struct StudyConsole: View {
 
 /// One question's place in the set.
 enum PracticeMark: Equatable {
-    case passed, missed, current, notYet
+    case passed, confirmedByFollowUp, missed, current, notYet
 
     var symbol: String {
         switch self {
         case .passed: return "checkmark.circle.fill"
+        case .confirmedByFollowUp: return "checkmark.seal.fill"
         case .missed: return "arrow.counterclockwise.circle.fill"
         case .current: return "circle.inset.filled"
         case .notYet: return "circle"
@@ -314,7 +289,7 @@ enum PracticeMark: Equatable {
 
     var tint: Color {
         switch self {
-        case .passed: return Theme.success
+        case .passed, .confirmedByFollowUp: return Theme.success
         case .missed: return Theme.ember
         case .current: return Theme.jade
         case .notYet: return Theme.inkTertiary
@@ -324,30 +299,36 @@ enum PracticeMark: Equatable {
     var label: String {
         switch self {
         case .passed: return L("practice.mark.passed")
+        case .confirmedByFollowUp: return L("practice.followUp.verified")
         case .missed: return L("practice.mark.missed")
         case .current: return L("practice.mark.current")
         case .notYet: return L("practice.mark.notYet")
         }
     }
 
-    /// The latest answer to each question of a lesson revision: true when it was right.
-    @MainActor static func latestAnswers(store: LearningStore, course: Course, lesson: Lesson) -> [String: Bool] {
-        var result: [String: Bool] = [:]
+    /// Original questions can also be satisfied by a transfer check. A follow-up round scores the first try.
+    @MainActor static func latestAnswers(store: LearningStore, course: Course, lesson: Lesson) -> [String: PracticeMark] {
+        var result: [String: PracticeMark] = [:]
         for event in store.events where event.kind == "answer" && event.courseID == course.id {
             guard event.lessonID == lesson.id, event.revision == lesson.revision,
                   let id = event.details["questionID"] else { continue }
-            result[id] = event.details["correct"] == "true"
+            if event.details["sourceQuestionID"] == nil {
+                result[id] = event.details["correct"] == "true" ? .passed : .missed
+            } else if result[id] == nil {
+                result[id] = event.details["confirmedSourceID"] == nil ? .missed : .passed
+            }
+            if let source = event.details["confirmedSourceID"] { result[source] = .confirmedByFollowUp }
         }
         return result
     }
 
-    static func marks(for questions: [PracticeQuestion], current: Int?, latest: [String: Bool]) -> [PracticeMark] {
+    static func marks(for questions: [PracticeQuestion], current: Int?, latest: [String: PracticeMark]) -> [PracticeMark] {
         var marks: [PracticeMark] = []
         for (index, question) in questions.enumerated() {
             if index == current {
                 marks.append(.current)
-            } else if let right = latest[question.id.uuidString] {
-                marks.append(right ? .passed : .missed)
+            } else if let mark = latest[question.id.uuidString] {
+                marks.append(mark)
             } else {
                 marks.append(.notYet)
             }
@@ -415,7 +396,7 @@ struct PracticeSummaryCard<Feeling: View>: View {
     let again: () -> Void
     @ViewBuilder let feeling: () -> Feeling
 
-    private var passed: Int { marks.filter { $0 == .passed }.count }
+    private var passed: Int { marks.filter { $0 == .passed || $0 == .confirmedByFollowUp }.count }
     private var missed: Int { marks.filter { $0 == .missed }.count }
 
     var body: some View {

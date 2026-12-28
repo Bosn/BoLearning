@@ -24,7 +24,11 @@ All five screenshots use the repository’s fictional demo library. Open any ima
 | **Plan a spaced review session** | **Explore the skills in a course** |
 | [![Review dashboard showing items due, their courses and the upcoming review forecast](docs/screenshots/review.png)](docs/screenshots/review.png) | [![Skill map showing a course’s skill branches and the memory state of its knowledge points](docs/screenshots/skill-map.png)](docs/screenshots/skill-map.png) |
 
-## Install on macOS
+## Mac App Store edition
+
+This sandboxed build includes eight offline lessons on everyday Japanese and reading Go. It keeps a separate library, does not execute code and does not use the Codex CLI. [Support](docs/SUPPORT.md) · [Privacy](docs/PRIVACY.md) · [Provider list](docs/specs/0.5.0.md)
+
+## Build from source on macOS
 
 You need macOS 14 or later, Git, Python 3 and the full Xcode app. Open Xcode once to finish setup. In **Xcode → Settings → Locations → Command Line Tools**, select that Xcode installation. The first command below checks that the String Catalog compiler is available.
 
@@ -48,13 +52,17 @@ python3 scripts/ci/demo_library.py "$demo_workspace"
 BOLEARN_WORKSPACE="$demo_workspace" dist/BoLearn.app/Contents/MacOS/BoLearn
 ```
 
-**Create your own course.** Open Settings and select a provider. For a ChatGPT subscription, sign in with ChatGPT in the locally installed Codex CLI, then choose **Connect and load models**. For DeepSeek, enter your own API key, which BoLearn stores in macOS Keychain. Choose **New learning goal**, review the outline, and start your first lesson. Install Go to run programming exercises and a Japanese system voice for listening practice.
+**Create your own course.** Open Settings and select a provider. For a ChatGPT subscription, sign in with ChatGPT in the locally installed Codex CLI, then choose **Connect and load models**. For a model API, check the displayed destination, allow requests, enter your own key and load models. You can also enter a model ID to test it directly. Keys are stored in macOS Keychain. Provider fees may apply. Local Ollama needs no key. Choose **New learning goal**, review the outline, and start your first lesson. Install Go to run programming exercises and a Japanese system voice for listening practice.
 
 **Use the desktop widget.** Install the packaged app in Applications and open it once. Choose **Edit Widgets** on the desktop and add BoLearn’s **Daily recall** widget. Its offline prompt changes each day. The small widget opens Today and the medium widget also links to Review.
 
 ## What stays on your Mac
 
 BoLearn needs no separate account. Course files, saved lessons, answers, tutor conversations, progress and exports live in the selected workspace’s Git-ignored `learning-data/` folder. Saved materials, local exercises and scheduled reviews work offline. Course generation and tutor replies send the relevant goal, lesson or question context to the model provider you select. The interface supports English, Simplified Chinese, Japanese and Korean.
+
+## Building the sandboxed edition
+
+Run `python3 scripts/store/project.py` and open `dist/store/BoLearn.xcodeproj` in Xcode. Select your own signing team and set the project build setting `BOLEARN_ID` to your own bundle identifier. Archive the BoLearn scheme for macOS. Treat generated projects and archives as local build products. Run `swift test -Xswiftc -DAPP_STORE --filter 'StoreEditionTests|ModelEndpointTests'` to test the store configuration.
 
 ## Development
 

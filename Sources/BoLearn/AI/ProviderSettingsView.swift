@@ -8,6 +8,8 @@ struct ProviderSettingsView: View {
     /// Off where the surrounding card already carries a title.
     var showsHeader = true
     @State private var key = ""
+    @State private var manualID = ""
+    @State private var custom = ""
     @State private var message = ""
     @State private var confirmingRemoval = false
     @State private var discovery: Task<Void, Never>?
@@ -22,18 +24,42 @@ struct ProviderSettingsView: View {
             ProviderRow(L("ai.provider")) {
                 Picker(L("ai.provider"), selection: $ai.selection) {
                     Text(L("ai.selectProvider")).tag(nil as AIProvider?)
-                    Text(L("ai.codex")).tag(AIProvider.codex as AIProvider?)
-                    Text(L("ai.deepseek")).tag(AIProvider.deepseek as AIProvider?)
+                    ForEach(AIProvider.allCases.filter { !StoreEdition.active || $0 != .codex }, id: \.self) { provider in
+                        Text(verbatim: provider.title).tag(provider as AIProvider?)
+                    }
                 }
                 .labelsHidden()
                 .pickerStyle(.menu)
-                .fixedSize()
                 .accessibilityIdentifier("ai.provider").disabled(working)
             }
+            #if !APP_STORE
             if ai.selection == .codex { codex }
-            if ai.selection == .deepseek { deepSeek }
-            if ai.selection != nil { connect }
-            if !ai.models.isEmpty { modelOptions }
+            #endif
+            if ai.selection == .custom {
+                ProviderRow(L("ai.base"), hint: L("ai.baseHint")) {
+                    TextField(L("ai.base"), text: $custom).textFieldStyle(.roundedBorder)
+                        .disabled(working)
+                        .onChange(of: custom) { _, value in
+                            key = ""
+                            manualID = ""
+                            message = ""
+                            if value != ai.customURL { ai.customURL = "" }
+                        }
+                    Button(L("ai.applyURL")) {
+                        if let endpoint = ModelEndpoint(.custom, custom: custom) {
+                            ai.customURL = endpoint.base.absoluteString
+                            custom = ai.customURL
+                        }
+                    }
+                    .buttonStyle(.boSecondary)
+                    .disabled(working || ModelEndpoint(.custom, custom: custom) == nil)
+                }
+            }
+            if let endpoint = ai.endpoint { apiSettings(endpoint) }
+            if ai.selection == .codex || ai.allowsRequests {
+                connect
+                if !ai.models.isEmpty { modelOptions }
+            }
             if activity.isVisible {
                 GenerationProgressPanel(activity: activity, canResume: ai.isConfigured && discovery == nil) {
                     testConnection()
@@ -45,14 +71,19 @@ struct ProviderSettingsView: View {
         .alert(L("ai.removeConfirm"), isPresented: $confirmingRemoval) {
             Button(L("ai.cancel"), role: .cancel) {}
             Button(L("ai.removeKey"), role: .destructive) {
-                do { try ai.forgetDeepSeekKey(); key = ""; message = L("ai.keyRemoved") }
+                do { try ai.forgetKey(); key = ""; message = L("ai.keyRemoved") }
                 catch { message = error.localizedDescription }
             }
         }
+        .onAppear { custom = ai.customURL }
         .onChange(of: ai.selection) { _, selection in
             message = ""
             key = ""
+            manualID = ""
+            custom = ai.customURL
+            #if !APP_STORE
             if selection == .codex && ai.cliPath.isEmpty { ai.cliPath = CodexClient.detect() ?? "" }
+            #endif
         }
         .task(id: ai.selection) {
             if !Task.isCancelled && ai.needsCodexCatalogRefresh {
@@ -62,6 +93,7 @@ struct ProviderSettingsView: View {
         .onDisappear { discovery?.cancel(); activity.cancel(); key = "" }
     }
 
+    #if !APP_STORE
     private var codex: some View {
         ProviderRow(L("ai.cliPath"), hint: L("ai.codexHint")) {
             VStack(alignment: .leading, spacing: Theme.Space.s) {
@@ -88,15 +120,34 @@ struct ProviderSettingsView: View {
         }
     }
 
-    private var deepSeek: some View {
-        ProviderRow(L("ai.apiKey"), hint: L("ai.keyHint")) {
-            HStack(spacing: Theme.Space.s) {
-                SecureField(L("ai.apiKey"), text: $key)
-                    .textFieldStyle(.roundedBorder)
-                Button(L("ai.removeKey"), role: .destructive) { confirmingRemoval = true }
-                    .buttonStyle(GhostButtonStyle(tint: Theme.danger))
+    #endif
+    @ViewBuilder private func apiSettings(_ endpoint: ModelEndpoint) -> some View {
+        ProviderRow(endpoint.base.absoluteString, hint: L("store.networkNotice")) {
+            Toggle(LF("store.allow", endpoint.provider.title), isOn: $ai.allowsRequests)
+                .disabled(working)
+                .onChange(of: ai.allowsRequests) { _, allowed in
+                    if !allowed { key = ""; manualID = ""; message = "" }
+                }
+        }
+        StorePrivacyLink()
+        if endpoint.requiresKey {
+            ProviderRow(L("ai.apiKey"), hint: L("ai.keyHint")) {
+                HStack(spacing: Theme.Space.s) {
+                    SecureField(L("ai.apiKey"), text: $key)
+                        .textFieldStyle(.roundedBorder)
+                        .disabled(!ai.allowsRequests)
+                    Button(L("ai.removeKey"), role: .destructive) { confirmingRemoval = true }
+                        .buttonStyle(GhostButtonStyle(tint: Theme.danger))
+                }
+                .disabled(working)
             }
-            .disabled(working)
+        }
+        if ai.allowsRequests {
+            ProviderRow(L("ai.manual"), hint: L("ai.manualHint")) {
+                TextField(L("ai.manual"), text: $manualID)
+                    .textFieldStyle(.roundedBorder)
+                    .disabled(working)
+            }
         }
     }
 
@@ -104,12 +155,13 @@ struct ProviderSettingsView: View {
         HStack(spacing: Theme.Space.s) {
             Button {
                 discover {
-                    try await ai.refreshModels(key: key)
+                    try await ai.refreshModels(key: key, manualID: manualID)
+                    manualID = ""
                     key = ""
                     message = L("ai.modelsReady")
                 }
             } label: {
-                Label(L("ai.connect"), systemImage: "link")
+                Label(L(manualID.isEmpty ? "ai.connect" : "ai.verify"), systemImage: "link")
             }
             .buttonStyle(.boSecondary)
             .disabled(working)
@@ -128,7 +180,7 @@ struct ProviderSettingsView: View {
             }
             .labelsHidden()
             .pickerStyle(.menu)
-            .fixedSize()
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityIdentifier("ai.model").disabled(working)
         }
         if let model = ai.model {
@@ -255,5 +307,12 @@ private struct ProviderRow<Control: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+struct StorePrivacyLink: View {
+    var body: some View {
+        Link(L("store.privacy"), destination: URL(string: "https://github.com/Bosn/BoLearning/blob/main/docs/PRIVACY.md")!)
+            .font(Theme.Fonts.callout)
     }
 }

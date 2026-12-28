@@ -161,25 +161,98 @@ final class StudySnapshotTests: XCTestCase {
     }
 
     @MainActor
+    func testChoicePromptWithFencedGo() async throws {
+        let source = """
+        names := []string{"Alice", "Morgan"}
+        for _, name := range names {
+            fmt.Println(name)
+        }
+        """
+        let prompt = "What does this loop print?\n```go\n" + source + "\n```"
+        let question = PracticeQuestion(id: UUID(), pointID: UUID(), kind: .single, prompt: prompt,
+                                        options: ["The names", "The indexes", "The length"], correctIndices: [0],
+                                        explanation: "The second value is the element.")
+        XCTAssertTrue(MarkdownView(text: prompt).hasFencedCode)
+        XCTAssertTrue(MarkdownView(text: "> ```go\n> var count = 2\n> ```").hasFencedCode)
+        XCTAssertFalse(MarkdownView(text: "Explain `range` in your own words.").hasFencedCode)
+        guard Snapshot.directory != nil else { return }
+        let highlighted = await CodeHighlighting.shared.highlight(.init(language: "go", source: source))
+        XCTAssertNotNil(highlighted)
+        let speech = JapaneseSpeech()
+        let prompts = ["en": "What does this loop print?", "zh-Hans": "这段循环会输出什么？",
+                       "ja": "このループは何を出力しますか？", "ko": "이 반복문은 무엇을 출력하나요?"]
+        for language in AppLanguage.codes {
+            var example = question
+            example.prompt = (prompts[language] ?? "What does this loop print?") + "\n```go\n" + source + "\n```"
+            for dark in [false, true] {
+                let name = "practice-choice-code-" + language + (dark ? "-dark" : "-light")
+                try await Snapshot.writeAfterUpdates(name, size: CGSize(width: 580, height: 620), dark: dark, language: language) {
+                    CardPage {
+                        PracticeQuestionCard(state: PracticeCardState(question: example), form: .constant(AttemptDraft()),
+                                             guessed: .constant(false), speech: speech, actions: PracticeCardActions())
+                    }
+                }
+            }
+        }
+    }
+
+    @MainActor
     func testRecallStates() throws {
         let fixture = try Fixture(test: self)
         let methods = try fixture.lesson("Structs, methods and interfaces")
         let recall = try XCTUnwrap(fixture.store.questions(course: fixture.course.id, lesson: methods).first { $0.kind == .recall })
         let speech = JapaneseSpeech()
         let typed = "A pointer receiver can change the struct. With a value receiver the method gets a copy."
-        let unanswered = AttemptDraft(response: typed)
-        let revealed = AttemptDraft(response: typed, revealed: true, ticked: [0, 2])
-        let graded = AttemptDraft(submitted: true, response: typed, revealed: true, ticked: [0, 2], selfGrade: "partly")
-        let states: [(String, AttemptDraft, Bool?)] = [
-            ("unanswered", unanswered, nil), ("revealed", revealed, nil), ("graded", graded, false),
+        let form = AttemptDraft(response: typed)
+        let assessment = RecallAssessment(grade: .partly, feedback: "You described both receivers. Explain when a method should use a pointer receiver.")
+        let states: [(String, PracticeCardState)] = [
+            ("ready", PracticeCardState(question: recall)),
+            ("unconfigured", PracticeCardState(question: recall, recallConfigured: false)),
+            ("checking", PracticeCardState(question: recall, running: true)),
+            ("graded", PracticeCardState(question: recall, outcome: false, assessment: assessment, canRate: true)),
         ]
-        for (name, form, outcome) in states {
-            for (variant, dark, language) in Fixture.variants {
-                try Snapshot.write("practice-recall-" + name + "-" + variant, size: cardPage, dark: dark, language: language) {
+        for (name, state) in states {
+            for language in AppLanguage.codes {
+                for dark in [false, true] {
+                    let variant = "practice-recall-" + name + "-" + language + (dark ? "-dark" : "-light")
+                    try Snapshot.write(variant, size: CGSize(width: 600, height: 1000), dark: dark, language: language) {
+                        CardPage {
+                            PracticeQuestionCard(state: state, form: .constant(form), guessed: .constant(false),
+                                                 speech: speech, actions: PracticeCardActions())
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @MainActor
+    func testGoEditorAppearances() async throws {
+        guard Snapshot.directory != nil else { return }
+        let fixture = try Fixture(test: self)
+        let lesson = try fixture.lesson("Reading standard input")
+        let question = try XCTUnwrap(fixture.store.questions(course: fixture.course.id, lesson: lesson).first { $0.kind == .go })
+        let source = """
+        package main
+
+        import "fmt"
+
+        // Sample readings from the beacon.
+        func main() {
+            var readings int = 3
+            fmt.Printf("Readings: %d\\n", readings)
+        }
+        """
+        let highlighted = await CodeHighlighting.shared.highlight(.init(language: "go", source: source))
+        XCTAssertNotNil(highlighted)
+        let form = AttemptDraft(code: source, input: "3\n9\n4\n")
+        for language in AppLanguage.codes {
+            for dark in [false, true] {
+                let name = "practice-go-editor-" + language + (dark ? "-dark" : "-light")
+                try await Snapshot.writeAfterUpdates(name, size: CGSize(width: 600, height: 720), dark: dark, language: language) {
                     CardPage {
-                        PracticeQuestionCard(state: PracticeCardState(question: recall, outcome: outcome, canRate: true),
-                                             form: .constant(form), guessed: .constant(false), speech: speech,
-                                             actions: PracticeCardActions())
+                        GoWorkspace(question: question, form: .constant(form), running: false, graded: false,
+                                    output: "", run: { _ in }, stop: {})
                     }
                 }
             }
@@ -257,7 +330,12 @@ final class StudySnapshotTests: XCTestCase {
         let draft = try JSONDecoder().decode(PracticeDraft.self, from: Data(saved.utf8))
         XCTAssertEqual(draft.items["A"]?.indices, [1])
         XCTAssertNil(draft.items["A"]?.response)
-        XCTAssertNil(draft.items["A"]?.selfGrade)
+        XCTAssertNil(draft.items["A"]?.revealed)
+
+        let selfGraded = #"{"indices":[],"code":"","input":"","hinted":false,"submitted":false,"response":"A value copy.","revealed":true,"ticked":[0],"selfGrade":"partly"}"#
+        let attempt = try JSONDecoder().decode(AttemptDraft.self, from: Data(selfGraded.utf8))
+        XCTAssertEqual(attempt.response, "A value copy.")
+        XCTAssertEqual(attempt.revealed, true)
     }
 
     @MainActor
@@ -332,7 +410,9 @@ private struct Fixture {
             + #""deepSeekModels":[{"id":"fictional-model","efforts":[],"speedTiers":[]}],"#
             + #""codexModelID":"","deepSeekModelID":"fictional-model","codexEffort":"","deepSeekEffort":""}"#
         defaults.set(Data(preferences.utf8), forKey: "BoLearn.AI.preferences")
-        return AIService(defaults: defaults)
+        let service = AIService(defaults: defaults)
+        service.allowsRequests = true
+        return service
     }
 
     private static func isolatedDefaults() -> UserDefaults {
@@ -348,7 +428,7 @@ private struct CardPage<Content: View>: View {
     var body: some View {
         ScrollView {
             content()
-                .frame(width: 760, alignment: .leading)
+                .frame(maxWidth: 760, alignment: .leading)
                 .padding(Theme.Space.xxl)
                 .frame(maxWidth: .infinity)
         }

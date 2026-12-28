@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.5.0
+
+- Choose a model service, including OpenAI, Claude, Gemini, DeepSeek, Ollama and compatible APIs. Review the destination, authorize requests, then load models or test a model ID. Each destination keeps its own key and model choice.
+- Start offline in the sandboxed Mac edition with eight English-language lessons on everyday Japanese and reading Go. The source build retains its repository library, Codex CLI and local Go runner.
+
+[Release specification](docs/specs/0.5.0.md)
+
+## 0.4.7
+
+- Request new questions about mistakes during lesson practice and spaced review. A correct, unassisted first answer on a follow-up counts toward the lesson while preserving the original wrong answer.
+- Opening a review immediately after practice now waits for an answer in that review session.
+
+[Release specification](docs/specs/0.4.7.md)
+
+## 0.4.6
+
+- Render Markdown code fences in practice prompts as syntax-highlighted code blocks with a copy action.
+
+[Release specification](docs/specs/0.4.6.md)
+
+## 0.4.5
+
+- Grade open-ended recall answers with the configured AI model and show feedback alongside the reference answer.
+- Highlight Go syntax as learners edit coding exercises, with offline colors and no code suggestions or autocomplete.
+
+[Release specification](docs/specs/0.4.5.md)
+
 ## 0.4.4
 
 - Highlight fenced code in lessons and tutor replies, with offline support for Go, C, C++, Java, TypeScript, JavaScript and other languages in light and dark appearances.

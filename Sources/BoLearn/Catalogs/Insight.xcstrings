@@ -4919,25 +4919,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your plan, your language and your model. Everything stays on this Mac."
+            "value": "Set your study plan, language and optional AI provider."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "学习计划、界面语言和模型都在这里设置。所有数据都保存在这台 Mac 上。"
+            "value": "设置学习计划、语言与可选的 AI 服务商。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "学習プラン、言語、モデルをここで設定します。データはすべてこの Mac に保存されます。"
+            "value": "学習計画、言語、任意の AI 提供元を設定します。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "학습 계획, 언어, 모델을 여기에서 설정합니다. 모든 데이터는 이 Mac에 저장됩니다."
+            "value": "학습 계획, 언어 및 선택 사항인 AI 제공업체를 설정하세요."
           }
         }
       }

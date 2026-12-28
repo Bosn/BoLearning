@@ -188,22 +188,20 @@ struct AttemptDraft: Codable {
     var submitted: Bool?
     /// The answer a recall question was given from memory.
     var response: String?
-    /// Whether the model answer of a recall question is showing.
+    /// Tracks reference assistance on a retry and in drafts saved by the previous recall flow.
     var revealed: Bool?
-    /// The key points of the model answer the learner ticked as present in their answer.
-    var ticked: Set<Int>?
-    /// The learner's own grade of a recall answer, a `RecallGrade` raw value.
-    var selfGrade: String?
 }
 
 struct PracticePanel: View {
     @ObservedObject var store: LearningStore
+    @ObservedObject var ai: AIService
     let course: Course
     let lesson: Lesson
     let questions: [PracticeQuestion]
     var draftNamespace: String? = nil
     /// Offered at the end of the set as the primary action; nil offers only another round.
     var nextStep: PracticeNextStep? = nil
+    var onAnswer: ((UUID, ReviewOutcome) -> Void)? = nil
 
     @State private var index = 0
     @State private var form = AttemptDraft()
@@ -211,8 +209,9 @@ struct PracticePanel: View {
     @State private var correct: Bool?
     @State private var output = ""
     @State private var error: String?
-    @State private var runTask: Task<Void, Never>?
+    @State private var attemptTask: Task<Void, Never>?
     @State private var jobID: UUID?
+    @State private var assessment: RecallAssessment?
     @State private var saveTask: Task<Void, Never>?
     @StateObject private var speech = JapaneseSpeech()
     @State private var showKnown = false
@@ -248,7 +247,7 @@ struct PracticePanel: View {
     var body: some View {
         let adaptation = CourseProgress(course: course, store: store).adaptation
         let items: [PracticeQuestion] = ordered(using: adaptation)
-        let latest: [String: Bool] = PracticeMark.latestAnswers(store: store, course: course, lesson: lesson)
+        let latest: [String: PracticeMark] = PracticeMark.latestAnswers(store: store, course: course, lesson: lesson)
         VStack(alignment: .leading, spacing: Theme.Space.l) {
             if questions.contains(where: { adaptation.isKnown($0, lesson: lesson) }) {
                 Toggle(L("feedback.includeKnown"), isOn: $showKnown).toggleStyle(.checkbox)
@@ -279,8 +278,6 @@ struct PracticePanel: View {
         .onChange(of: form.code) { _, _ in beginEditedAttempt(); update() }
         .onChange(of: form.input) { _, _ in beginEditedAttempt(); update() }
         .onChange(of: form.response) { _, _ in update() }
-        .onChange(of: form.revealed) { _, _ in update() }
-        .onChange(of: form.ticked) { _, _ in update() }
         .onReceive(NotificationCenter.default.publisher(for: Notification.Name("BoLearnHintUsed"))) { note in
             guard note.userInfo?["lessonID"] as? UUID == lesson.id, let target = note.userInfo?["questionID"] as? UUID else { return }
             if question?.id == target {
@@ -297,11 +294,12 @@ struct PracticePanel: View {
     // MARK: Pieces
 
     private func card(_ q: PracticeQuestion, adaptation: CourseAdaptation, count: Int,
-                      answered: [String: Bool]) -> some View {
+                      answered: [String: PracticeMark]) -> some View {
         let rateable: Bool = isCourseLesson && (correct != nil || answered[q.id.uuidString] != nil)
         let state = PracticeCardState(question: q, known: adaptation.isKnown(q, lesson: lesson),
                                       deferred: adaptation.isDeferred(q, lesson: lesson), outcome: correct,
-                                      running: jobID != nil, output: output, canRate: rateable,
+                                      running: jobID != nil, output: output, recallConfigured: ai.isConfigured,
+                                      assessment: assessment, canRate: rateable,
                                       isLast: index + 1 >= count,
                                       savedRating: rateable ? adaptation.feedback(lesson: lesson, question: q)?.difficulty : nil)
         return PracticeQuestionCard(state: state, form: $form, guessed: $guessed, speech: speech, actions: actions(for: q))
@@ -310,7 +308,7 @@ struct PracticePanel: View {
     private func actions(for q: PracticeQuestion) -> PracticeCardActions {
         PracticeCardActions(
             check: { submitSelection(q, guessed: guessed) },
-            grade: { submitRecall(q, grade: $0) },
+            assess: { submitRecall(q) },
             run: { run(q, submit: $0) },
             stop: { stop() },
             retry: { retry() },
@@ -319,7 +317,7 @@ struct PracticePanel: View {
             rate: { feedbackTarget = StudyFeedbackTarget(lesson: lesson, question: q) })
     }
 
-    private func summary(_ items: [PracticeQuestion], latest: [String: Bool]) -> some View {
+    private func summary(_ items: [PracticeQuestion], latest: [String: PracticeMark]) -> some View {
         PracticeSummaryCard(marks: PracticeMark.marks(for: items, current: nil, latest: latest),
                             reviewLine: isCourseLesson ? reviewLine() : nil, next: nextStep, again: { startAgain() }) {
             if isCourseLesson {
@@ -348,6 +346,7 @@ struct PracticePanel: View {
 
     private func load() {
         stop(); saveTask?.cancel()
+        error = nil
         do {
             if let data = try store.privateFile(relativePath: draftPath) { draft = try JSONDecoder().decode(PracticeDraft.self, from: data) }
             else { draft = PracticeDraft() }
@@ -360,23 +359,23 @@ struct PracticePanel: View {
     private func showCurrent() {
         guard let q = question else { return }
         form = draft.items[q.id.uuidString] ?? AttemptDraft(code: q.starterCode ?? "", input: q.cases?.first(where: \.isSample)?.input ?? "")
-        if form.submitted == true { resetAttempt(keepingSelection: true) }
-        output = ""; correct = nil; guessed = false; postContext()
+        if form.submitted == true {
+            resetAttempt(keepingSelection: true)
+            form.response = nil
+        }
+        assessment = nil; output = ""; correct = nil; guessed = false; postContext()
     }
 
-    /// A new attempt at the same question. A recall answer keeps its text; the model answer hides again.
     private func resetAttempt(keepingSelection: Bool) {
         form.submitted = false
         form.hinted = false
         form.revealed = nil
-        form.ticked = nil
-        form.selfGrade = nil
         if !keepingSelection { form.indices = [] }
     }
 
     private func move(to newIndex: Int) {
         guard orderedQuestions.indices.contains(newIndex) else { return }
-        persist(); stop(); speech.stop(); index = newIndex; showCurrent(); persist()
+        persist(); stop(); speech.stop(); error = nil; index = newIndex; showCurrent(); persist()
     }
 
     private func advance() {
@@ -396,6 +395,8 @@ struct PracticePanel: View {
     private func retry() {
         correct = nil
         resetAttempt(keepingSelection: false)
+        if assessment != nil { form.revealed = true }
+        assessment = nil
         output = ""
         guessed = false
         persist()
@@ -424,7 +425,7 @@ struct PracticePanel: View {
 
     /// Showing the question's hint counts the attempt as hinted, as a tutor hint does.
     private func showHint(_ q: PracticeQuestion) {
-        guard correct == nil, form.submitted != true else { return }
+        guard correct == nil, form.submitted != true, !(q.kind == .recall && jobID != nil) else { return }
         form.hinted = true
         persist()
         postContext()
@@ -444,33 +445,47 @@ struct PracticePanel: View {
         } catch { self.error = error.localizedDescription }
     }
 
-    /// Only "Got it" counts as correct; "Partly" and "Missed it" bring the idea back for review.
-    private func submitRecall(_ q: PracticeQuestion, grade: RecallGrade) {
-        guard correct == nil else { return }
-        let response: String = String((form.response ?? "").prefix(12000))
-        let ticked: String = (form.ticked ?? []).sorted().map(String.init).joined(separator: ",")
-        let details: [String: String] = ["selfGraded": "true", "selfGrade": grade.rawValue, "response": response,
-                                         "tickedKeyPoints": ticked]
-        do {
-            form.selfGrade = grade.rawValue
-            try saveAnswer(q, result: grade == .got, details: details)
-            correct = grade == .got; postContext()
-        } catch {
-            form.selfGrade = nil
-            self.error = error.localizedDescription
+    private func submitRecall(_ q: PracticeQuestion) {
+        let response = (form.response ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard correct == nil, jobID == nil, ai.isConfigured, !response.isEmpty else { return }
+        error = nil
+        persist()
+        let id = UUID()
+        jobID = id
+        attemptTask = Task { @MainActor in
+            defer { if jobID == id { jobID = nil; attemptTask = nil } }
+            do {
+                let result = try await ai.assessRecall(question: q, learnerAnswer: response)
+                try Task.checkCancellation()
+                guard jobID == id, question?.id == q.id else { return }
+                let verdict = result.value
+                var details = result.metadata
+                details["recallGrade"] = verdict.grade.rawValue
+                details["recallFeedback"] = verdict.feedback
+                details["response"] = response
+                try saveAnswer(q, result: verdict.grade.passes, details: details)
+                assessment = verdict
+                correct = verdict.grade.passes
+                postContext()
+            } catch is CancellationError {} catch {
+                if jobID == id { self.error = error.localizedDescription }
+            }
         }
     }
 
     private func saveAnswer(_ q: PracticeQuestion, result: Bool, details: [String: String]) throws {
         var data = details
         data["questionID"] = q.id.uuidString; data["pointID"] = q.pointID.uuidString
-        data["correct"] = String(result); data["hinted"] = String(form.hinted)
+        data["correct"] = String(result); data["hinted"] = String(form.hinted || form.revealed == true)
+        data["sourceQuestionID"] = q.sourceQuestionID?.uuidString
         try store.record("answer", course: course.id, lesson: lesson, details: data)
         form.submitted = true; persist()
+        let assisted = data["hinted"] == "true" || data["guess"] == "true"
+        onAnswer?(q.id, ReviewOutcome(correct: result, assisted: assisted))
     }
 
     private func stop() {
-        runTask?.cancel(); runTask = nil; jobID = nil
+        attemptTask?.cancel(); attemptTask = nil; jobID = nil
     }
 
     private func run(_ q: PracticeQuestion, submit: Bool) {
@@ -478,8 +493,8 @@ struct PracticePanel: View {
         stop(); error = nil; correct = nil; output = ""
         let id = UUID(), code = form.code, input = form.input
         jobID = id
-        runTask = Task { @MainActor in
-            defer { if jobID == id { jobID = nil; runTask = nil } }
+        attemptTask = Task { @MainActor in
+            defer { if jobID == id { jobID = nil; attemptTask = nil } }
             do {
                 let cases = q.cases ?? []
                 let runs = try await GoRunner.run(code: code, inputs: submit ? cases.map(\.input) : [input], workDirectory: try store.workDirectory())
@@ -533,12 +548,12 @@ struct PracticePanel: View {
                                         userInfo: ["courseID": course.id, "lessonID": lesson.id, "revision": lesson.revision, "questionID": q.id, "context": text])
     }
 
-    /// The model answer and the learner's own grade, for the tutor once the answer is graded.
+    /// The reference and assessment become tutor context after grading.
     private func recallKey(_ q: PracticeQuestion) -> String {
         let points: String = (q.keyPoints ?? []).map { "- " + $0 }.joined(separator: "\n")
-        let grade: String = form.selfGrade ?? ""
         let answer: String = q.answer ?? ""
-        return "Model answer:\n" + answer + "\nKey points:\n" + points + "\nLearner's own grade: " + grade
+        let feedback: String = assessment.map { "\nGrade: " + $0.grade.rawValue + "\nFeedback: " + $0.feedback } ?? ""
+        return "Reference answer:\n" + answer + "\nKey points:\n" + points + feedback
     }
 }
 

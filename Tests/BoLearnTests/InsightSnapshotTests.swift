@@ -52,19 +52,21 @@ final class InsightSnapshotTests: XCTestCase {
         let store = try DemoLibrary.open(for: self)
         let item: ReviewItem = try XCTUnwrap(StudyOverview(store: store).reviewItems.first)
         let course: Course = try XCTUnwrap(store.courses.first { $0.id == item.courseID })
-        let shown = Date()
-        XCTAssertNil(ReviewSessionPlan.outcome(for: item, in: store.events, since: shown))
+        var session = ReviewSessionState(items: [item])
+        let assisted = ReviewOutcome(correct: true, assisted: true)
         try store.record("answer", course: course.id, lesson: item.lesson, details: [
             "questionID": item.question.id.uuidString, "pointID": item.point.id.uuidString,
             "correct": "true", "hinted": "true",
         ])
-        try store.record("answer", course: course.id, lesson: item.lesson, details: [
-            "questionID": item.question.id.uuidString, "pointID": item.point.id.uuidString,
-            "correct": "true", "hinted": "false",
-        ])
-        let outcome: ReviewOutcome = try XCTUnwrap(ReviewSessionPlan.outcome(for: item, in: store.events, since: shown))
-        XCTAssertTrue(outcome.correct)
-        XCTAssertFalse(outcome.independent)
+        XCTAssertNil(session.outcomes[item.id])
+        var replacement = item.question
+        replacement.id = UUID()
+        session.items[0].question = replacement
+        session.record(assisted, for: item.question.id)
+        XCTAssertNil(session.outcomes[item.id])
+        session.record(assisted, for: replacement.id)
+        session.record(ReviewOutcome(correct: true, assisted: false), for: replacement.id)
+        XCTAssertEqual(session.outcomes[item.id], assisted)
         let review = CourseReview(course: course, store: store)
         XCTAssertFalse(review.due.contains { $0.id == item.id && $0.reason == .due })
     }
@@ -102,7 +104,7 @@ final class InsightSnapshotTests: XCTestCase {
         let items: [ReviewItem] = ReviewSessionPlan.interleave(StudyOverview(store: store).reviewItems)
         var state = ReviewSessionState(items: items)
         let session = { (value: ReviewSessionState) in
-            ReviewSessionView(store: store, nav: nav, clock: clock, state: .constant(value)) {}
+            ReviewSessionView(store: store, ai: ai, nav: nav, clock: clock, state: .constant(value)) {}
         }
         try Snapshot.write("insight-review-session-en", size: Self.page) { session(state) }
         try Snapshot.write("insight-review-session-ja", size: Self.page, language: "ja") { session(state) }

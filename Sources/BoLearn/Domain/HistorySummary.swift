@@ -186,6 +186,10 @@ enum HistorySummary {
             guard let q = event.details["questionID"].flatMap(UUID.init(uuidString:)) else { continue }
             attempted.insert(q)
             if event.details["correct"] == "true" { passed.insert(q) }
+            if let source = event.details["confirmedSourceID"].flatMap(UUID.init(uuidString:)) {
+                passed.insert(source)
+                latest = latest.filter { id, entry in id != source.uuidString && entry.details["sourceQuestionID"] != source.uuidString }
+            }
             let subject = event.details["cardID"] ?? q.uuidString
             if latest[subject].map({ $0.date <= event.date }) != false { latest[subject] = event }
         }

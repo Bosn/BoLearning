@@ -267,8 +267,15 @@ private struct LibrarySettingsCard: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(Theme.Space.m)
                     .background(Theme.sunken, in: RoundedRectangle(cornerRadius: Theme.Radius.control, style: .continuous))
+                #if APP_STORE
+                Button(L("store.reveal")) {
+                    if let root = store.root { NSWorkspace.shared.activateFileViewerSelecting([root]) }
+                }
+                .buttonStyle(.boSecondary)
+                #else
                 Button(L("app.chooseFolder"), action: chooseFolder)
                     .buttonStyle(.boSecondary)
+                #endif
             }
         }
     }
@@ -288,6 +295,9 @@ private struct AboutSettingsCard: View {
                     .font(Theme.Fonts.bodyStrong)
                     .foregroundStyle(Theme.ink)
                     .textSelection(.enabled)
+                #if APP_STORE
+                StorePrivacyLink()
+                #endif
                 Text(L("settings.about.docs"))
                     .font(Theme.Fonts.callout)
                     .foregroundStyle(Theme.inkSecondary)

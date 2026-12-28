@@ -66,6 +66,10 @@ struct CourseLedger {
         let correct: Bool = event.details["correct"] == "true"
         let assisted: Bool = event.details["hinted"] == "true" || event.details["guess"] == "true"
         if correct, let question = event.details["questionID"] { passed[lesson, default: []].insert(question) }
+        if let source = event.details["confirmedSourceID"] {
+            passed[lesson, default: []].insert(source)
+            if let id = UUID(uuidString: source) { latestAnswers[id] = LatestAnswer(date: event.date, missed: false) }
+        }
         // Vocabulary cards keep their own schedule in JapaneseReview.
         guard event.details["cardID"] == nil else { return }
         if let question = event.details["questionID"].flatMap(UUID.init(uuidString:)) {
@@ -90,7 +94,7 @@ struct ReviewItem: Identifiable, Equatable {
     let courseID: UUID
     let lesson: Lesson
     let point: KnowledgePoint
-    let question: PracticeQuestion
+    var question: PracticeQuestion
     let state: ReviewState
     let reason: Reason
 }

@@ -4,6 +4,7 @@ import SwiftUI
 /// The mixed review session: one item at a time through `PracticePanel`, then a summary of what comes back when.
 struct ReviewSessionView: View {
     @ObservedObject var store: LearningStore
+    @ObservedObject var ai: AIService
     @ObservedObject var nav: Navigation
     @ObservedObject var clock: StudyClock
     @Binding var state: ReviewSessionState
@@ -12,7 +13,7 @@ struct ReviewSessionView: View {
     var body: some View {
         Group {
             if let item = state.current, !state.finished {
-                ReviewItemPage(store: store, state: $state, item: item, onEnd: end)
+                ReviewItemPage(store: store, ai: ai, state: $state, item: item, onEnd: end)
                     .id(item.id)
             } else {
                 ReviewSummaryView(store: store, state: state, onDone: onExit)
@@ -21,20 +22,12 @@ struct ReviewSessionView: View {
         .onAppear { beginTiming() }
         .onChange(of: state.index) { _, _ in beginTiming() }
         .onChange(of: state.finished) { _, finished in if finished { clock.end() } }
-        .onChange(of: store.events.count) { _, _ in capture() }
         .onDisappear { clock.end() }
     }
 
     private func beginTiming() {
         guard let item = state.current, !state.finished else { return }
         clock.begin(store: store, courseID: item.courseID, lesson: item.lesson, activity: "review")
-    }
-
-    private func capture() {
-        guard let item = state.current, state.outcomes[item.id] == nil else { return }
-        if let outcome = ReviewSessionPlan.outcome(for: item, in: store.events, since: state.shownAt) {
-            state.outcomes[item.id] = outcome
-        }
     }
 
     /// Ending early shows what was done; with nothing answered it simply leaves.
@@ -50,10 +43,13 @@ struct ReviewSessionView: View {
 /// One item: where it comes from, why it is due, the question, and the step onward once it is answered.
 private struct ReviewItemPage: View {
     @ObservedObject var store: LearningStore
+    @ObservedObject var ai: AIService
     @Binding var state: ReviewSessionState
     let item: ReviewItem
     let onEnd: () -> Void
     @Environment(\.zenMode) private var zenMode
+
+    @State private var substituted = false
 
     private var course: Course? { store.courses.first { $0.id == item.courseID } }
 
@@ -63,8 +59,19 @@ private struct ReviewItemPage: View {
                 ReviewSessionHeader(index: state.index, total: state.items.count, onEnd: onEnd)
                 if let course {
                     ReviewItemSource(course: course, item: item)
-                    PracticePanel(store: store, course: course, lesson: item.lesson, questions: [item.question],
-                                  draftNamespace: "review")
+                    if state.outcomes[item.id] == nil && !substituted {
+                        FollowUpPracticeAction(store: store, ai: ai, course: course, lesson: item.lesson,
+                                               reviewQuestion: item.question) { question in
+                            guard state.current?.id == item.id else { return }
+                            state.items[state.index].question = question
+                            substituted = true
+                        }
+                    }
+                    PracticePanel(store: store, ai: ai, course: course, lesson: item.lesson, questions: [item.question],
+                                  draftNamespace: "review", onAnswer: { questionID, outcome in
+                                      state.record(outcome, for: questionID)
+                                  })
+                        .id(item.question.id)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .card(padding: Theme.Space.xl)
                 }

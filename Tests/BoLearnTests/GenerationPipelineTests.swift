@@ -13,6 +13,34 @@ final class GenerationPipelineTests: XCTestCase {
         return defaults
     }
 
+    func testRecallAssessmentRepairsAnUnknownGradeAndReportsBothRequests() async throws {
+        let question = PracticeQuestion(id: UUID(), pointID: UUID(), kind: .recall, prompt: "What makes the tiles congruent?",
+                                        explanation: "Their shape and size match.", answer: "They have the same shape and size.",
+                                        keyPoints: ["Same shape", "Same size"])
+        var calls = 0
+        let ai = AIService(defaults: defaults("ja")) { system, input in
+            calls += 1
+            XCTAssertTrue(system.contains("Japanese (日本語)"))
+            XCTAssertFalse(system.contains("public \"approach\""))
+            XCTAssertTrue(input.contains(#""learnerAnswer":"Same shape.""#))
+            if calls == 1 {
+                return ProviderResponse(data: Data(#"{"grade":"maybe","feedback":"Try again."}"#.utf8),
+                                        usage: TokenUsage(input: 30, output: 12))
+            }
+            XCTAssertTrue(input.contains("was rejected"))
+            return ProviderResponse(data: Data(#"{"grade":"partly","feedback":"  大きさも説明しましょう。  "}"#.utf8),
+                                    usage: TokenUsage(input: 40, output: 15))
+        }
+        let assessed = try await ai.assessRecall(question: question, learnerAnswer: "Same shape.")
+        XCTAssertEqual(calls, 2)
+        XCTAssertEqual(assessed.value.grade, .partly)
+        XCTAssertEqual(assessed.value.feedback, "大きさも説明しましょう。")
+        XCTAssertEqual(assessed.usage, TokenUsage(input: 70, output: 27))
+        XCTAssertTrue(RecallGrade.got.passes)
+        XCTAssertFalse(assessed.value.grade.passes)
+        XCTAssertFalse(RecallGrade.missed.passes)
+    }
+
     func testBackgroundJobKeepsProviderAndLanguageWhileSettingsChange() async throws {
         let preferences = defaults("ja")
         let reply = outline(lessons: legacyLessons)

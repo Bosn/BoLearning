@@ -89,6 +89,10 @@ Shared components live in `Sources/BoLearn/Design/`. Reach for these before writ
 
 Fenced code uses the monospaced code type on `sunken`. Supported languages apply the syntax palette to tokens and use `ink` for the remaining text. Plain code uses `ink` throughout. Preserve selection, indentation, line breaks and horizontal scrolling at both the lesson and tutor widths. The header shows the fence language and a localized action that copies the source text.
 
+Practice prompts with fenced code reuse the same code block before the answer controls. Keep the practice prompt type for the surrounding prose so the question remains easy to find.
+
+The Go practice editor uses the same monospaced code face, `sunken` surface and syntax palette. Apply colors only to the text layout so edits, copy and undo operate on plain source. Keep the standard-input well and output console in the plain code style. The editor offers no completion, code suggestions or inline predictions.
+
 ## Structure
 
 The window has a sidebar and a content area. The sidebar holds five destinations, the learner's active courses, the task center, Focus (Zen Mode) and Settings. The app menu also opens the task center when the sidebar is hidden.
@@ -105,6 +109,10 @@ Material progress can be minimized to return to the study window. The task cente
 
 A course opens on its **course home**: the goal, the route as chapters and lessons, the skills it builds and the plan. A lesson opens in the **study workspace**: the route on the left, the lesson in the middle and the tutor on the right. Both side panels can be hidden. A lesson is worked through in two steps, Learn then Practice, shown as a stepper under its title.
 
+Show a secondary follow-up action above the question navigator when a lesson has unresolved mistakes. Open the resulting set in a sheet with a first-try confirmation count above the standard practice card. Mark a source confirmed on a new question with a checkmark seal and a localized description in the navigator. In a scheduled review, the same action replaces the question in its current slot and keeps the review footer.
+
+A recall card has a plain-text answer well and a primary Submit answer action. While grading, the well is locked and the submit action makes room for a compact, localized progress indicator and a Cancel action. Place the verdict and its feedback above a read-only reference answer and key points, followed by the standard practice actions.
+
 The lesson tutor places a sent question immediately in a learner bubble aligned to the right. Beneath it, a compact, indeterminate indicator occupies the tutor's reply position. Give the indicator a localized accessibility label. While the learner waits, the composer's Send action changes to Stop. The complete reply takes the indicator's place and uses the same Markdown treatment as earlier replies.
 
 Drag the lesson tutor's divider to set a preferred width. Available space caps the displayed width and the route gives way when needed. Measure the code and other Markdown blocks before laying out a reply bubble. The tutor header offers a confirmed clear action for the current conversation.
@@ -117,3 +125,7 @@ The Daily recall desktop widget pairs one short retrieval prompt with a clear wa
 - A recommendation is a sentence with a reason: "Review 12 items. They are due today across two courses."
 - Buttons are verbs in sentence case. Errors say what happened and what to do next.
 - Every string ships in English, Simplified Chinese, Japanese and Korean, written naturally in each language.
+
+## Model setup and the sandboxed library
+
+Use the same provider row stack in Settings and in sheets. Place the provider picker first. For a custom service, show the HTTPS base address field and apply action. Show the destination, permission toggle, wrapping disclosure and privacy link before the credential and optional model fields. Keep the removal action available without permission. Use existing secondary and ghost button styles. Show discovery or manual verification according to the model field. In the sandboxed edition the library card reveals its folder in Finder, About links to privacy, and a failed library open offers retry. All labels and disclosures use the four String Catalog languages.

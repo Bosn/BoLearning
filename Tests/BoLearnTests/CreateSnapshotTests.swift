@@ -194,6 +194,7 @@ final class CreateSnapshotTests: XCTestCase {
         ]
         store.set(try JSONSerialization.data(withJSONObject: preferences), forKey: "BoLearn.AI.preferences")
         let ai = AIService(defaults: store)
+        ai.allowsRequests = true
         XCTAssertTrue(ai.isConfigured)
         return ai
     }

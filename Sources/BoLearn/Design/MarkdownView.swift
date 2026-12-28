@@ -2,23 +2,40 @@ import AppKit
 import BoLearnCore
 import SwiftUI
 
-/// Lesson text. Draws the blocks from `MarkdownDocument` at the reading measure. The caller provides the scroll view;
+/// Draws the blocks from `MarkdownDocument` at the reading measure. The caller provides the scroll view;
 /// top-level blocks are built lazily, so long lessons stay smooth.
 struct MarkdownView: View {
     private let blocks: [MarkdownBlock]
     private let lazy: Bool
+    private let paragraphStyle: MarkdownParagraphStyle
     /// Paths of the checks whose answers are showing. Kept here, not in each card, so it survives scrolling.
     @State private var revealed: Set<String> = []
 
     /// Parses once per distinct text; repeated body evaluations reuse the cached blocks.
-    init(text: String, lazy: Bool = true) {
+    init(text: String, lazy: Bool = true, paragraphStyle: MarkdownParagraphStyle = .reading) {
         self.lazy = lazy
+        self.paragraphStyle = paragraphStyle
         blocks = MarkdownBlockCache.blocks(for: text)
     }
 
     init(blocks: [MarkdownBlock]) {
         lazy = true
+        paragraphStyle = .reading
         self.blocks = blocks
+    }
+
+    var hasFencedCode: Bool { Self.hasFencedCode(in: blocks) }
+
+    private static func hasFencedCode(in blocks: [MarkdownBlock]) -> Bool {
+        blocks.contains { block in
+            switch block {
+            case .code: return true
+            case let .list(_, _, items): return items.contains(where: hasFencedCode(in:))
+            case let .quote(children), let .callout(_, _, children): return hasFencedCode(in: children)
+            case let .check(_, answer): return hasFencedCode(in: answer)
+            default: return false
+            }
+        }
     }
 
     var body: some View {
@@ -37,10 +54,18 @@ struct MarkdownView: View {
 
     private var renderedBlocks: some View {
         ForEach(Array(blocks.enumerated()), id: \.offset) { item in
-            MarkdownBlockView(block: item.element, path: String(item.offset), listDepth: 0, revealed: $revealed)
+            MarkdownBlockView(block: item.element, path: String(item.offset), listDepth: 0, revealed: $revealed,
+                              paragraphStyle: paragraphStyle)
                 .padding(.top, MarkdownRhythm.top(blocks, at: item.offset, nested: false))
         }
     }
+}
+
+struct MarkdownParagraphStyle {
+    let font: Font
+    let lineSpacing: CGFloat
+
+    static let reading = Self(font: Theme.Fonts.reading, lineSpacing: Theme.readingLineSpacing)
 }
 
 // MARK: - Parsing cache
@@ -137,13 +162,14 @@ private struct MarkdownBlockView: View {
     let path: String
     let listDepth: Int
     @Binding var revealed: Set<String>
+    var paragraphStyle: MarkdownParagraphStyle = .reading
 
     var body: some View {
         switch block {
         case let .heading(level, text):
             MarkdownHeading(level: level, text: text)
         case let .paragraph(text):
-            MarkdownParagraph(text: text)
+            MarkdownParagraph(text: text, style: paragraphStyle)
         case let .code(language, text):
             MarkdownCodeBlock(language: language, text: text)
         case let .list(ordered, start, items):
@@ -222,11 +248,12 @@ enum InlineHeadingText {
 
 private struct MarkdownParagraph: View {
     let text: String
+    let style: MarkdownParagraphStyle
 
     var body: some View {
         Text(MarkdownInline.attributed(text))
-            .font(Theme.Fonts.reading)
-            .lineSpacing(Theme.readingLineSpacing)
+            .font(style.font)
+            .lineSpacing(style.lineSpacing)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }

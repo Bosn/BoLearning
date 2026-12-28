@@ -86,7 +86,7 @@ private struct AdjustedPracticeSheet: View {
         if let set = store.adjustedPractice(course: course.id, lesson: lesson, profile: profile) {
             ScrollView {
                 VStack(alignment: .leading, spacing: Theme.Space.l) {
-                    PracticePanel(store: store, course: course, lesson: lesson, questions: set.questions,
+                    PracticePanel(store: store, ai: ai, course: course, lesson: lesson, questions: set.questions,
                                   draftNamespace: profile.cacheKey)
                     TokenUsageLabel(eventDetails: set.generationDetails)
                 }

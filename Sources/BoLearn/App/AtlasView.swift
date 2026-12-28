@@ -277,7 +277,7 @@ struct ChallengeSheet: View {
             levelPicker
             if let lesson {
                 ScrollView {
-                    PracticePanel(store: store, course: course, lesson: lesson, questions: questions)
+                    PracticePanel(store: store, ai: ai, course: course, lesson: lesson, questions: questions)
                 }
                 ChallengeClaimBar(store: store, lesson: lesson, questions: questions, fresh: fresh) { answers in
                     award(lesson, answers: answers)

@@ -4340,25 +4340,25 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "First, choose the model that writes your courses: your ChatGPT sign-in through the Codex CLI, or a DeepSeek API key."
+            "value": "Choose a model provider to create your own courses."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "首先选择为你编写课程的模型：通过 Codex CLI 使用 ChatGPT 登录，或使用 DeepSeek API 密钥。"
+            "value": "选择模型服务商，创建自己的课程。"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "まず、コースを作成するモデルを選びます。Codex CLI 経由の ChatGPT サインインか、DeepSeek の API キーを使えます。"
+            "value": "自分のコースを作るにはモデルの提供元を選んでください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "먼저 과정을 작성할 모델을 골라요. Codex CLI를 통한 ChatGPT 로그인이나 DeepSeek API 키를 쓸 수 있어요."
+            "value": "나만의 과정을 만들려면 모델 제공업체를 선택하세요."
           }
         }
       }

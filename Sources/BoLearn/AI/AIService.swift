@@ -10,7 +10,26 @@ struct GenerationResult<Value> {
     let metadata: [String: String]
 }
 
+enum RecallGrade: String, Decodable {
+    case got, partly, missed
+
+    var passes: Bool { self == .got }
+}
+
+struct RecallAssessment: Decodable {
+    let grade: RecallGrade
+    let feedback: String
+}
+
+private struct APIProfile: Codable {
+    var models: [AIModel] = []
+    var modelID = ""
+    var effort = ""
+}
+
 private struct ProviderPreferences: Codable {
+    var profiles: [String: APIProfile]?
+    var customURL: String?
     var selection: AIProvider?
     var cliPath: String = ""
     var codexModels: [AIModel] = []
@@ -59,9 +78,55 @@ final class AIService: ObservableObject {
 
     func forMaterialTask() -> AIService { AIService(taskSettingsFrom: self) }
 
+    private static let permissionKey = "BoLearn.activeEndpoint.v1"
     var selection: AIProvider? {
-        get { preferences.selection }
-        set { preferences.selection = newValue }
+        get { StoreEdition.active && preferences.selection == .codex ? nil : preferences.selection }
+        set {
+            guard newValue != preferences.selection else { return }
+            allowsRequests = false
+            preferences.selection = newValue
+        }
+    }
+    var customURL: String {
+        get { preferences.customURL ?? "" }
+        set {
+            guard customURL != newValue else { return }
+            guard newValue.isEmpty || ModelEndpoint(.custom, custom: newValue) != nil else { return }
+            allowsRequests = false
+            preferences.customURL = newValue
+        }
+    }
+    var endpoint: ModelEndpoint? { ModelEndpoint(selection, custom: customURL) }
+    var allowsRequests: Bool {
+        get {
+            guard let endpoint else { return false }
+            return defaults.string(forKey: Self.permissionKey) == endpoint.identity
+        }
+        set {
+            objectWillChange.send()
+            defaults.set(newValue ? endpoint?.identity : nil, forKey: Self.permissionKey)
+        }
+    }
+    private var profile: APIProfile {
+        get {
+            guard let endpoint else { return APIProfile() }
+            if endpoint.provider == .deepseek {
+                return APIProfile(models: preferences.deepSeekModels, modelID: preferences.deepSeekModelID,
+                                  effort: preferences.deepSeekEffort)
+            }
+            return preferences.profiles?[endpoint.identity] ?? APIProfile()
+        }
+        set {
+            guard let endpoint else { return }
+            if endpoint.provider == .deepseek {
+                preferences.deepSeekModels = newValue.models
+                preferences.deepSeekModelID = newValue.modelID
+                preferences.deepSeekEffort = newValue.effort
+            } else {
+                if preferences.profiles == nil { preferences.profiles = [:] }
+                preferences.profiles?[endpoint.identity] = newValue
+            }
+        }
     }
     var cliPath: String {
         get { preferences.cliPath }
@@ -77,26 +142,22 @@ final class AIService: ObservableObject {
         }
     }
     var models: [AIModel] {
-        switch selection {
-        case .codex: return preferences.codexModels
-        case .deepseek: return preferences.deepSeekModels
-        case nil: return []
-        }
+        selection == .codex ? preferences.codexModels : profile.models
     }
     var modelID: String {
-        get { selection == .codex ? preferences.codexModelID : preferences.deepSeekModelID }
+        get { selection == .codex ? preferences.codexModelID : profile.modelID }
         set {
             if selection == .codex { preferences.codexModelID = newValue }
-            if selection == .deepseek { preferences.deepSeekModelID = newValue }
+            else { profile.modelID = newValue }
             validateModelOptions()
         }
     }
     var model: AIModel? { models.first { $0.id == modelID } }
     var effort: String {
-        get { selection == .codex ? preferences.codexEffort : preferences.deepSeekEffort }
+        get { selection == .codex ? preferences.codexEffort : profile.effort }
         set {
             if selection == .codex { preferences.codexEffort = newValue }
-            if selection == .deepseek { preferences.deepSeekEffort = newValue }
+            else { profile.effort = newValue }
         }
     }
     var speedTier: CodexSpeedTier {
@@ -117,7 +178,7 @@ final class AIService: ObservableObject {
         if model?.efforts.contains(effort) != true { effort = "" }
         if selection == .codex { preferences.codexSpeedTier = speedTier }
     }
-    var isConfigured: Bool { selection != nil && model != nil }
+    var isConfigured: Bool { model != nil && (selection == .codex || allowsRequests || syntheticResponse != nil) }
     var metadata: [String:String] {
         guard let selection, let model else { return [:] }
         var info = ["provider": selection.rawValue, "model": model.id, "effort": model.efforts.contains(effort) ? effort : "provider-default"]
@@ -125,39 +186,51 @@ final class AIService: ObservableObject {
         return info
     }
 
-    func forgetDeepSeekKey() throws {
-        try DeepSeekSecret.remove()
-        preferences.deepSeekModels = []
-        preferences.deepSeekModelID = ""
-        preferences.deepSeekEffort = ""
+    func forgetKey() throws {
+        guard let endpoint else { throw ProviderFailure.message("ai.notConfigured") }
+        allowsRequests = false
+        try ProviderSecret(endpoint: endpoint).remove()
+        profile = APIProfile()
     }
 
-    func refreshModels(key: String) async throws {
+    func refreshModels(key: String, manualID: String = "") async throws {
         guard let selection else { throw ProviderFailure.message("ai.notConfigured") }
         let requestedCLI = cliPath
         let found: [AIModel]
+        let manual = manualID.trimmingCharacters(in: .whitespacesAndNewlines)
         do {
-            switch selection {
-            case .codex:
+            if selection == .codex {
+                #if !APP_STORE
                 found = try await CodexClient.models(path: requestedCLI)
-            case .deepseek:
+                #else
+                throw ProviderFailure.message("ai.notConfigured")
+                #endif
+            } else {
+                guard let endpoint, allowsRequests else { throw ProviderFailure.message("ai.notConfigured") }
+                let secret = ProviderSecret(endpoint: endpoint)
                 let typed = key.trimmingCharacters(in: .whitespacesAndNewlines)
-                let token = try typed.isEmpty ? DeepSeekSecret.read() : typed
-                found = try await DeepSeekClient.catalog(DeepSeekClient.request(path: "models", key: token))
-                if !found.isEmpty && !typed.isEmpty { try DeepSeekSecret.save(typed) }
+                let token = try endpoint.requiresKey && typed.isEmpty ? secret.read() : typed
+                if manual.isEmpty {
+                    found = try await endpoint.models(endpoint.send(endpoint.request(key: token)))
+                } else {
+                    let check = try endpoint.request(key: token, model: manual,
+                                                     system: "Connectivity test. Reply exactly {\"ready\":true}.", prompt: "Test")
+                    let reply = try await endpoint.decode(endpoint.send(check))
+                    struct Probe: Decodable { let ready: Bool }
+                    guard try RepairPolicy.decode(Probe.self, from: reply.data).ready else { throw ProviderFailure.message("ai.invalid") }
+                    found = [AIModel(id: manual, efforts: [])] + profile.models.filter { $0.id != manual }
+                }
+                try Task.checkCancellation()
+                guard self.endpoint == endpoint, allowsRequests else { throw CancellationError() }
+                if endpoint.requiresKey && !found.isEmpty && !typed.isEmpty { try secret.save(typed) }
             }
         } catch is DecodingError { throw ProviderFailure.message("ai.invalid") }
         guard !found.isEmpty else { throw ProviderFailure.message("ai.noModels") }
         guard self.selection == selection && (selection != .codex || cliPath == requestedCLI) else { throw CancellationError() }
-        switch selection {
-        case .codex: preferences.codexModels = found
-        case .deepseek: preferences.deepSeekModels = found
-        }
-        if found.contains(where: { $0.id == modelID }) {
-            validateModelOptions()
-        } else {
-            modelID = found[0].id
-        }
+        if selection == .codex { preferences.codexModels = found }
+        else { profile.models = found }
+        if manual.isEmpty && found.contains(where: { $0.id == modelID }) { validateModelOptions() }
+        else { modelID = found[0].id }
         if selection == .codex { preferences.fast = nil }
     }
 
@@ -199,12 +272,26 @@ final class AIService: ObservableObject {
                 guard let selection, let model else { throw ProviderFailure.message("ai.notConfigured") }
                 switch selection {
                 case .codex:
+                    #if !APP_STORE
                     let publicUpdate = includeApproach ? "\nIf commentary is available, you may send the same public sentence early as a JSON object with only the approach field." : ""
                     response = try await CodexClient.generate(path: cliPath, model: model, effort: effort, speedTier: speedTier,
                                                               prompt: instructions + publicUpdate + "\n\n" + prompt, workDirectory: workDirectory, progress: report)
-                case .deepseek:
-                    let body = DeepSeekClient.body(model: model, effort: effort, system: instructions, prompt: prompt)
-                    response = try await DeepSeekClient.generate(key: DeepSeekSecret.read(), body: body, progress: report)
+                    #else
+                    throw ProviderFailure.message("ai.notConfigured")
+                    #endif
+                default:
+                    guard let endpoint, allowsRequests else { throw ProviderFailure.message("ai.notConfigured") }
+                    let token = try endpoint.requiresKey ? ProviderSecret(endpoint: endpoint).read() : ""
+                    if selection == .deepseek {
+                        let body = DeepSeekClient.body(model: model, effort: effort, system: instructions, prompt: prompt)
+                        response = try await DeepSeekClient.generate(key: token, body: body, progress: report)
+                    } else {
+                        let call = try endpoint.request(key: token, model: model.id, system: instructions, prompt: prompt)
+                        report(.contacting)
+                        let data = try await endpoint.send(call)
+                        report(.receiving)
+                        response = try endpoint.decode(data)
+                    }
                 }
             }
         } catch is DecodingError { throw ProviderFailure.message("ai.invalid") }
@@ -224,6 +311,7 @@ final class AIService: ObservableObject {
     /// reason; cancellation, transport, authentication and HTTP failures are never retried. The result reports the usage of
     /// every attempt together.
     fileprivate func generate<T: Decodable, V>(_ type: T.Type, system: String, prompt: String,
+                                               includeApproach: Bool = true,
                                                progress: @escaping AIGenerationProgress,
                                                accept: @escaping @MainActor (T) async throws -> V) async throws -> GenerationResult<V> {
         let details = metadata
@@ -244,7 +332,8 @@ final class AIService: ObservableObject {
         var rejected: Data?
         let failure: Error
         do {
-            let response = try await request(system: system, prompt: prompt, progress: reportMaterialProgress)
+            let response = try await request(system: system, prompt: prompt, includeApproach: includeApproach,
+                                             progress: reportMaterialProgress)
             usages.append(response.usage)
             rejected = response.data
             let value = try await accept(try RepairPolicy.decode(type, from: response.data))
@@ -260,7 +349,8 @@ final class AIService: ObservableObject {
         progress(.repairing)
         let retry = prompt + RepairPolicy.repairNote(reply: rejected, reason: reason)
         do {
-            let response = try await request(system: system, prompt: retry, progress: reportMaterialProgress)
+            let response = try await request(system: system, prompt: retry, includeApproach: includeApproach,
+                                             progress: reportMaterialProgress)
             usages.append(response.usage)
             let value = try await accept(try RepairPolicy.decode(type, from: response.data))
             return RepairPolicy.result(value, usages: usages, metadata: details, repaired: true)
@@ -586,7 +676,8 @@ extension AIService {
                    previousPrompts: [String] = [],
                    progress: @escaping AIGenerationProgress = { _ in }) async throws -> GenerationResult<[PracticeQuestion]> {
         let pair = CurriculumPrompts.exercises(course: course.curriculumContext(contentLanguage: contentLanguage),
-                                               lesson: course.lessonContext(for: lesson), previousPrompts: previousPrompts)
+                                               lesson: course.lessonContext(for: lesson), previousPrompts: previousPrompts,
+                                               supportsExecution: PracticeQuestion.supportsExecution)
         let isJapanese = course.targetLanguage == "ja"
         let required = Set(lesson.points.map(\.id))
         return try await questions(system: pair.system + profile.instruction, prompt: pair.input, points: lesson.points,
@@ -608,6 +699,31 @@ extension AIService {
             guard covered == required else {
                 throw RejectedReply("every supplied point needs at least one question, and only supplied pointIDs may be used.")
             }
+        }
+    }
+
+    func followUp(course: Course, point: KnowledgePoint, mistake: MissedQuestion, previous: [String],
+                  profile: PracticeDifficultyProfile, progress: @escaping AIGenerationProgress) async throws -> GenerationResult<[PracticeQuestion]> {
+        let pair = CurriculumPrompts.followUp(contentLanguage: contentLanguage, targetLanguage: course.targetLanguage,
+                                             point: course.pointContexts([point])[0], missedPrompt: mistake.promptContext,
+                                             learnerAnswer: mistake.answerText, explanation: mistake.question.explanation,
+                                             previousPrompts: previous.suffix(20).map { String($0.prefix(400)) })
+        let allowed: Set<PracticeKind> = course.targetLanguage == "ja" ? [.context, .grammar, .listening] : [.single, .multiple, .recall]
+        return try await questions(system: pair.system + profile.instruction, prompt: pair.input, points: [point], progress: progress) { items in
+            guard items.count == 1, let q = items.first, allowed.contains(q.kind), q.sceneID == nil,
+                  FollowUpPractice.isFresh(q.prompt, among: previous) else {
+                throw RejectedReply("Return one standalone question of an allowed kind with a new prompt for the supplied point.")
+            }
+        }
+    }
+
+    func assessRecall(question: PracticeQuestion, learnerAnswer: String) async throws -> GenerationResult<RecallAssessment> {
+        let pair = CurriculumPrompts.assessRecall(question: question.prompt, referenceAnswer: question.answer ?? "",
+                                                 keyPoints: question.keyPoints ?? [], learnerAnswer: learnerAnswer,
+                                                 contentLanguage: contentLanguage)
+        return try await generate(RecallAssessment.self, system: pair.system, prompt: pair.input,
+                                  includeApproach: false, progress: { _ in }) { reply in
+            RecallAssessment(grade: reply.grade, feedback: try clean(reply.feedback, "feedback"))
         }
     }
 
@@ -699,7 +815,7 @@ extension AIService {
         return try await generate(QuestionResponse.self, system: system + contract, prompt: prompt,
                                   progress: progress) { response in
             let items: [PracticeQuestion] = response.questions.map { $0.normalized() }
-            if items.contains(where: { $0.kind == .go }) { progress(.checkingCode) }
+            if PracticeQuestion.supportsExecution && items.contains(where: { $0.kind == .go }) { progress(.checkingCode) }
             try await PracticeQuestion.validate(items, points: points, workDirectory: jobDirectory)
             try check(items)
             try Task.checkCancellation()

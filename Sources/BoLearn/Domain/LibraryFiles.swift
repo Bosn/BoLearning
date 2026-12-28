@@ -56,7 +56,9 @@ struct LibraryFiles {
         var isDirectory: ObjCBool = false
         guard directory.isFileURL, manager.fileExists(atPath: directory.path, isDirectory: &isDirectory),
               isDirectory.boolValue else { throw StoreError.unsafePath }
+        #if !APP_STORE
         try Self.checkGitPrivacy(at: directory)
+        #endif
         root = directory.appendingPathComponent("learning-data", isDirectory: true)
         try Self.rejectSymbolicLink(root)
         if manager.fileExists(atPath: root.path, isDirectory: &isDirectory) {
@@ -67,6 +69,7 @@ struct LibraryFiles {
         }
     }
 
+    #if !APP_STORE
     private static func checkGitPrivacy(at directory: URL) throws {
         // Look for .git rather than treating a broken Git command as proof that the folder is safe.
         var ancestor = directory
@@ -90,6 +93,8 @@ struct LibraryFiles {
         process.waitUntilExit()
         return process.terminationStatus
     }
+
+    #endif
 
     private static func rejectSymbolicLink(_ url: URL) throws {
         var info = stat()

@@ -30,9 +30,12 @@ struct CourseProgress {
         events.filter { $0.lessonID == lesson.id && $0.revision == lesson.revision && $0.kind == "answer" }
     }
     func passedQuestions(_ lesson: Lesson) -> Set<String> {
-        Set(
-            answers(lesson).filter { $0.details["correct"] == "true" }.compactMap { $0.details["questionID"] }
-        )
+        var passed = Set<String>()
+        for event in answers(lesson) where event.details["correct"] == "true" {
+            if let id = event.details["questionID"] { passed.insert(id) }
+            if let id = event.details["confirmedSourceID"] { passed.insert(id) }
+        }
+        return passed
     }
     func completed(_ lesson: Lesson) -> Bool {
         Self.isComplete(lesson, required: store.questions(course: course.id, lesson: lesson),
@@ -76,6 +79,9 @@ struct CourseProgress {
             for event in answers(lesson) {
                 if let raw = event.details["questionID"], let question = UUID(uuidString: raw) {
                     latest[question] = event
+                    if let source = event.details["confirmedSourceID"].flatMap(UUID.init(uuidString:)) {
+                        latest = latest.filter { id, entry in id != source && entry.details["sourceQuestionID"] != source.uuidString }
+                    }
                 }
             }
             return latest.values.filter { event in
